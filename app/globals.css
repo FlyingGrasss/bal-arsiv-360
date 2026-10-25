@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), Georgia, "Times New Roman", serif;
+
+  --color-ink: #0e0d0b;
+  --color-ink-soft: #17140f;
+  --color-ink-raised: #1e1a14;
+  --color-paper: #f2ece1;
+  --color-paper-dim: #cfc5b6;
+  --color-muted: #9b9183;
+  --color-line: #302a22;
+  --color-line-strong: #4a4033;
+  --color-accent: #d09a5e;
+  --color-accent-strong: #e0ad72;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  overscroll-behavior: none;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viewer-surface {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.viewer-surface canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.scene-strip {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+.scene-strip::-webkit-scrollbar {
+  height: 6px;
+}
+
+.scene-strip::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scene-strip::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border-radius: 999px;
+}
+
+dialog {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+}
+
+dialog::backdrop {
+  background: rgb(8 7 6 / 0.86);
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

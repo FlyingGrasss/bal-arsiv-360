@@ -1,0 +1,142 @@
+[
+  {
+    "id": "ana-bina-girisi",
+    "order": 1,
+    "sourceFile": "tara0017.jpg.jpeg",
+    "chapter": { "tr": "Kampüs", "en": "Campus" },
+    "title": { "tr": "Ana Bina Girişi", "en": "Main Building Entrance" },
+    "caption": {
+      "tr": "Ana bina girişi, palmiye ağacı ve Atatürk büstü. Fotoğrafın çekim yılı arşiv kaydında belirtilmemiş.",
+      "en": "The main building entrance with a palm tree and the Atatürk bust. The exact year is not recorded in the archive."
+    },
+    "dateLabel": { "tr": "Tarih bilinmiyor", "en": "Date unknown" },
+    "dateCertainty": "unknown",
+    "credit": { "tr": "BAL Arşivi", "en": "BAL Archive" }
+  },
+  {
+    "id": "ana-bina-bahce",
+    "order": 2,
+    "sourceFile": "tara0030.jpg.jpeg",
+    "chapter": { "tr": "Kampüs", "en": "Campus" },
+    "title": { "tr": "Ana Bina ve Bahçe", "en": "Main Building and Garden" },
+    "caption": {
+      "tr": "Ana binanın bahçeye bakan cephesi ve palmiyeler. Arşivde yılı belirtilmeden yer alıyor.",
+      "en": "The garden-facing façade of the main building and its palm trees. The archive does not record a year."
+    },
+    "dateLabel": { "tr": "Tarih bilinmiyor", "en": "Date unknown" },
+    "dateCertainty": "unknown",
+    "credit": { "tr": "BAL Arşivi", "en": "BAL Archive" }
+  },
+  {
+    "id": "yemekhane-toren",
+    "order": 3,
+    "sourceFile": "Yemekhane, Ana Bina ve Tören Alanı.jpg.jpeg",
+    "chapter": { "tr": "Kampüs", "en": "Campus" },
+    "title": { "tr": "Yemekhane, Ana Bina ve Tören Alanı", "en": "Dining Hall, Main Building and Ceremony Area" },
+    "caption": {
+      "tr": "Yemekhane, ana bina ve tören alanı bir arada. Renkli baskı, arşivde yılı belirtilmeden yer alıyor.",
+      "en": "The dining hall, main building and ceremony area together. This colour print is held without a recorded year."
+    },
+    "dateLabel": { "tr": "Tarih bilinmiyor", "en": "Date unknown" },
+    "dateCertainty": "unknown",
+    "credit": { "tr": "BAL Arşivi", "en": "BAL Archive" }
+  },
+  {
+    "id": "kampus-yolu",
+    "order": 4,
+    "sourceFile": "tara0027.jpg.jpeg",
+    "chapter": { "tr": "Kampüs", "en": "Campus" },
+    "title": { "tr": "Kampüs Yolu", "en": "Campus Road" },
+    "caption": {
+      "tr": "Ağaçların gölgelediği kampüs yolu. Yürüyüş yönü ve yıl arşiv kaydında doğrulanmadı.",
+      "en": "The tree-lined campus road. The direction and year have not been verified in the archive record."
+    },
+    "dateLabel": { "tr": "Tarih bilinmiyor", "en": "Date unknown" },
+    "dateCertainty": "unknown",
+    "credit": { "tr": "BAL Arşivi", "en": "BAL Archive" }
+  },
+  {
+    "id": "koru-cardak",
+    "order": 5,
+    "sourceFile": "tara0011 (2).jpg.jpeg",
+    "chapter": { "tr": "Kampüs", "en": "Campus" },
+    "title": { "tr": "Koru ve Çardak", "en": "Grove and Gazebo" },
+    "caption": {
+      "tr": "Korudaki çardak ve çevresi. Fotoğrafın yılı arşivde belirtilmemiş.",
+      "en": "The gazebo in the grove and its surroundings. The archive does not record a year."
+    },
+    "dateLabel": { "tr": "Tarih bilinmiyor", "en": "Date unknown" },
+    "dateCertainty": "unknown",
+    "credit": { "tr": "BAL Arşivi", "en": "BAL Archive" }
+  },
+  {
+    "id": "derslik",
+    "order": 6,
+    "sourceFile": "Bal'da deslikler, sıralar ve öğrenciler.JPG.jpeg",
+    "chapter": { "tr": "Okul Günleri", "en": "School Days" },
+    "title": { "tr": "Derslikte Sıralar ve Öğrenciler", "en": "Desks and Students in a Classroom" },
+    "caption": {
+      "tr": "Sıralar ve öğrencilerle bir derslik. Arşiv kaydında yıl ve derslik bilgisi yok.",
+      "en": "A classroom with desks and students. The archive record does not include a year or room number."
+    },
+    "dateLabel": { "tr": "Tarih bilinmiyor", "en": "Date unknown" },
+    "dateCertainty": "unknown",
+    "credit": { "tr": "BAL Arşivi", "en": "BAL Archive" }
+  },
+  {
+    "id": "ogretmenler-1970ler",
+    "order": 7,
+    "sourceFile": "70'li yıllar ve Öğretmenlerimiz.jpg.jpeg",
+    "chapter": { "tr": "İnsanlar", "en": "People" },
+    "title": { "tr": "70'li Yıllar ve Öğretmenlerimiz", "en": "The 1970s and Our Teachers" },
+    "caption": {
+      "tr": "1970'li yıllarda öğretmenlerimiz. Yıl bilgisi arşiv dosya adına dayanıyor.",
+      "en": "Our teachers in the 1970s. The date comes from the archive file name."
+    },
+    "dateLabel": { "tr": "1970'ler", "en": "1970s" },
+    "dateCertainty": "decade",
+    "credit": { "tr": "BAL Arşivi", "en": "BAL Archive" }
+  },
+  {
+    "id": "voleybol-1983",
+    "order": 8,
+    "sourceFile": "Bal Voleybol, 83.84 Türkiye Şampiyonu, 84 B.Almanya Berlin'de Gençlik Olimpiyatları 2'incisi.jpg.jpeg",
+    "chapter": { "tr": "Spor", "en": "Sport" },
+    "title": { "tr": "Voleybol Takımı, 1983–84", "en": "Volleyball Team, 1983–84" },
+    "caption": {
+      "tr": "1983–84 Türkiye Şampiyonu voleybol takımı; 1984 Berlin Gençlik Olimpiyatları'nda ikincilik. Bilgi arşiv dosya adına dayanıyor.",
+      "en": "The volleyball team that won the 1983–84 Turkish championship and placed second at the 1984 Berlin Youth Olympics. The information comes from the archive file name."
+    },
+    "dateLabel": { "tr": "1983–84", "en": "1983–84" },
+    "dateCertainty": "exact",
+    "credit": { "tr": "BAL Arşivi", "en": "BAL Archive" }
+  },
+  {
+    "id": "tiyatro-1960lar",
+    "order": 9,
+    "sourceFile": "Bal Tiyatro Kulübü hep vardı. 60'lı yıllar.JPG.jpeg",
+    "chapter": { "tr": "Sanat", "en": "Arts" },
+    "title": { "tr": "Tiyatro Kulübü, 1960'lar", "en": "Theatre Club, 1960s" },
+    "caption": {
+      "tr": "1960'lı yıllarda tiyatro kulübü. Yıl bilgisi arşiv dosya adına dayanıyor.",
+      "en": "The theatre club in the 1960s. The date comes from the archive file name."
+    },
+    "dateLabel": { "tr": "1960'lar", "en": "1960s" },
+    "dateCertainty": "decade",
+    "credit": { "tr": "BAL Arşivi", "en": "BAL Archive" }
+  },
+  {
+    "id": "su-kulesi",
+    "order": 10,
+    "sourceFile": "Su Kulesinden Bal Binaları.jpg.jpeg",
+    "chapter": { "tr": "Kampüs", "en": "Campus" },
+    "title": { "tr": "Su Kulesinden Kampüs", "en": "Campus from the Water Tower" },
+    "caption": {
+      "tr": "Su kulesinden kampüs binalarına bakış. Fotoğrafın çekim yılı arşivde belirtilmemiş.",
+      "en": "A view of the campus buildings from the water tower. The archive does not record the year."
+    },
+    "dateLabel": { "tr": "Tarih bilinmiyor", "en": "Date unknown" },
+    "dateCertainty": "unknown",
+    "credit": { "tr": "BAL Arşivi", "en": "BAL Archive" }
+  }
+]
