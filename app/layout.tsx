@@ -15,7 +15,7 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  title: "BAL Zaman Laboratuvarı",
+  title: "BAL Arşiv 360",
   description:
     "Bornova Anadolu Lisesi arşivinden bir fotoğrafı üç farklı görünümle karşılaştıran prototip.",
   robots: {

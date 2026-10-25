@@ -12,7 +12,6 @@ import {
   type Mode,
 } from "@/lib/scenes";
 import { Header } from "./Header";
-import { IntroDialog } from "./IntroDialog";
 import { ModeTabs } from "./ModeTabs";
 import { SceneStrip } from "./SceneStrip";
 import { Stage } from "./Stage";
@@ -21,7 +20,6 @@ export function Lab() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
   const [mode, setMode] = useState<Mode>(DEFAULT_MODE);
   const [sceneId, setSceneId] = useState(scenes[0].id);
-  const [introOpen, setIntroOpen] = useState(true);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -43,12 +41,7 @@ export function Lab() {
 
   return (
     <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-ink">
-      <Header
-        dict={dict}
-        locale={locale}
-        onLocaleChange={setLocale}
-        onOpenMethod={() => setIntroOpen(true)}
-      />
+      <Header dict={dict} locale={locale} onLocaleChange={setLocale} />
       <ModeTabs dict={dict} mode={mode} onChange={setMode} />
 
       <main className="relative min-h-0 flex-1">
@@ -80,11 +73,6 @@ export function Lab() {
         onSelect={setSceneId}
       />
 
-      <IntroDialog
-        open={introOpen}
-        onClose={() => setIntroOpen(false)}
-        dict={dict}
-      />
     </div>
   );
 }

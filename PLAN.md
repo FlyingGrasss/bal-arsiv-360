@@ -1,4 +1,4 @@
-# BAL Heritage Project — Plan
+# BAL Arşiv 360 — Plan
 
 Status: **v1 comparison prototype implemented** (25 October 2026). v2 remains planned.
 

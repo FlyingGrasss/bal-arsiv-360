@@ -1,23 +1,16 @@
 "use client";
 
-import { Info } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/scenes";
-import { Button, cn } from "./primitives";
+import { cn } from "./primitives";
 
 type HeaderProps = {
   dict: Dictionary;
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
-  onOpenMethod: () => void;
 };
 
-export function Header({
-  dict,
-  locale,
-  onLocaleChange,
-  onOpenMethod,
-}: HeaderProps) {
+export function Header({ dict, locale, onLocaleChange }: HeaderProps) {
   return (
     <header className="flex items-center justify-between gap-3 border-b border-line bg-ink px-3 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:px-5">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -74,15 +67,6 @@ export function Header({
           </button>
         </div>
 
-        <Button
-          variant="ghost"
-          onClick={onOpenMethod}
-          aria-label={dict.method}
-          className="h-9 px-2 sm:px-3"
-        >
-          <Info className="h-4 w-4" aria-hidden="true" />
-          <span className="hidden sm:inline">{dict.method}</span>
-        </Button>
       </div>
     </header>
   );

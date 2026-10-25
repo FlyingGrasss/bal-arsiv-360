@@ -1,4 +1,4 @@
-# BAL Zaman Laboratuvarı
+# BAL Arşiv 360
 
 A three-way comparison prototype for the Bornova Anadolu Lisesi archive.
 

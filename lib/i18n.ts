@@ -2,39 +2,12 @@ import type { Locale, Mode } from "@/lib/scenes";
 
 const tr = {
   brand: "BAL",
-  brandSuffix: "Zaman Laboratuvarı",
+  brandSuffix: "Arşiv 360",
   kicker: "1950'ler–1980'ler arşiv deneyi",
-  title: "Aynı fotoğraf, üç farklı bakış.",
-  subtitle:
-    "Arşivdeki bir fotoğrafı düz bir sergi, tematik bir 360 sahne ve AI ile genişletilmiş bir 360 panorama ile karşılaştırın.",
   language: "Dil",
   turkish: "Türkçe",
   english: "English",
-  method: "Yöntem",
   close: "Kapat",
-  start: "İncelemeye Başla",
-  intro: {
-    eyebrow: "Karşılaştırma prototipi",
-    title: "Aynı fotoğraf, üç farklı bakış.",
-    lead: "Bu laboratuvar, aynı arşiv fotoğrafını üç ayrı sunumla gösterir. Amaç hangisinin okulun hafızasını en iyi taşıdığını görmek.",
-    modes: [
-      {
-        title: "Sergi",
-        text: "Düz fotoğraf. En okunaklı, en hafif görünüm. Arşiv görüntüsü olduğu gibi kalır.",
-      },
-      {
-        title: "Portal 360",
-        text: "Fotoğraf, tasarlanmış bir 360 arka planın içinde durur. Çevresi arşiv görüntüsü değil; bir sahnelemedir.",
-      },
-      {
-        title: "AI 360",
-        text: "Arşiv fotoğrafı doğru açıyla 2:1 tuvale yerleştirilir; çevresi ücretsiz bir AI inpainting modeliyle üretilir. Merkez arşivden, çevre yapay zekâdan.",
-      },
-    ],
-    note: "Arşiv notu: Tarih ve yer bilgileri dosya adlarına ve arşiv kayıtlarına dayanır. Doğrulanmamış kayıtlar “tarih bilinmiyor” olarak işaretlenir.",
-    rights:
-      "Yayın öncesi kurum izni, fotoğraf hakları ve kişi mahremiyeti kontrolü gerekir. Bu bir karşılaştırma prototipidir; nihai sergi değildir.",
-  },
   view: {
     label: "Görünüm",
     modes: {
@@ -101,46 +74,18 @@ const tr = {
     retry: "Yeniden dene",
   },
   loading: "Görüntü yükleniyor…",
-  prototype: "Karşılaştırma prototipi",
 };
 
 export type Dictionary = typeof tr;
 
 const en: Dictionary = {
   brand: "BAL",
-  brandSuffix: "Time Laboratory",
+  brandSuffix: "Archive 360",
   kicker: "An archive experiment, 1950s–1980s",
-  title: "One photograph, three ways of looking.",
-  subtitle:
-    "Compare one archive photograph as a flat exhibit, a thematic 360 scene, and an AI-extended 360 panorama.",
   language: "Language",
   turkish: "Türkçe",
   english: "English",
-  method: "Method",
   close: "Close",
-  start: "Start exploring",
-  intro: {
-    eyebrow: "Comparison prototype",
-    title: "One photograph, three ways of looking.",
-    lead: "This laboratory shows the same archive photograph in three different presentations. The goal is to see which one carries the school's memory best.",
-    modes: [
-      {
-        title: "Exhibit",
-        text: "The flat photograph. The clearest, lightest view. The archive image stays as it is.",
-      },
-      {
-        title: "Portal 360",
-        text: "The photograph sits inside a designed 360 background. The surroundings are not archive imagery; they are a staging.",
-      },
-      {
-        title: "AI 360",
-        text: "The archive photograph is placed at its correct angle on a 2:1 canvas; the surroundings are generated with a free AI inpainting model. Centre archival, surroundings AI.",
-      },
-    ],
-    note: "Archive note: dates and places are based on file names and archive records. Unverified records are marked “date unknown”.",
-    rights:
-      "Institutional permission, image rights, and personal privacy must be checked before publication. This is a comparison prototype, not the final exhibition.",
-  },
   view: {
     label: "View",
     modes: {
@@ -205,7 +150,6 @@ const en: Dictionary = {
     retry: "Try again",
   },
   loading: "Loading image…",
-  prototype: "Comparison prototype",
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { tr, en };
