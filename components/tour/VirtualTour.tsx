@@ -25,18 +25,16 @@ import { ArchiveControls } from '@/components/tour/ArchiveControls';
 import { ArchivePhotoLayer } from '@/components/tour/ArchivePhotoLayer';
 import { ArchivePhotoModal } from '@/components/tour/ArchivePhotoModal';
 import { ArchivePhotoStrip } from '@/components/tour/ArchivePhotoStrip';
-import { PlacementHelper } from '@/components/tour/PlacementHelper';
-
-const CAN_EDIT = process.env.NODE_ENV !== 'production';
 
 const DEFAULT_PANORAMA_ROTATION: [number, number, number] = [0, 0, 0];
+const DEFAULT_LOOK_TARGET: [number, number, number] = [0, 0, 0];
 
 // --- Inline SVG Contents ---
 const INFO_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`;
-const ARROW_DOWN_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="purple" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-down-icon lucide-arrow-big-down"><path d="M15 6v6h4l-7 7-7-7h4V6h6z"/></svg>`;
-const ARROW_LEFT_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="purple" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-left"><path d="M18 15h-6v4l-7-7 7-7v4h6v6z"/></svg>`;
-const ARROW_RIGHT_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="purple" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-right"><path d="M6 9h6V5l7 7-7 7v-4H6V9z"/></svg>`;
-const ARROW_UP_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="purple" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-up-icon lucide-arrow-big-up"><path d="M9 18v-6H5l7-7 7 7h-4v6H9z"/></svg>`;
+const ARROW_DOWN_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="#8a5a2b" stroke="#f2ece1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-down-icon lucide-arrow-big-down"><path d="M15 6v6h4l-7 7-7-7h4V6h6z"/></svg>`;
+const ARROW_LEFT_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="#8a5a2b" stroke="#f2ece1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-left"><path d="M18 15h-6v4l-7-7 7-7v4h6v6z"/></svg>`;
+const ARROW_RIGHT_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="#8a5a2b" stroke="#f2ece1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-right"><path d="M6 9h6V5l7 7-7 7v-4H6V9z"/></svg>`;
+const ARROW_UP_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="#8a5a2b" stroke="#f2ece1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-up-icon lucide-arrow-big-up"><path d="M9 18v-6H5l7-7 7 7h-4v6H9z"/></svg>`;
 // --- End Inline SVG Contents ---
 
 const createTextureFromSvgString = async (
@@ -316,21 +314,29 @@ function Sidebar({ locations, currentLocation, setCurrentLocation, isOpen, onClo
             </svg>
           </button>
         </div>
-        <nav className="p-4 bg-gray-200 space-y-2 overflow-y-auto max-h-[calc(100%-8rem)]">
+        <nav className="p-4 bg-gray-200 space-y-2 overflow-y-auto max-h-[calc(100%-11rem)]">
           {displayedLocations.map((location) => (
             <button
               key={location.originalIndex}
               onClick={() => handleLocationClick(location.originalIndex)}
               className={`block w-full cursor-pointer select-none text-left px-4 py-2 rounded-lg text-sm font-medium transition-colors
                 ${currentLocation === location.originalIndex
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'text-gray-800 hover:bg-blue-50'
+                  ? 'bg-[#8a5a2b] text-white shadow-md'
+                  : 'text-gray-800 hover:bg-[#f2ece1]'
                 }`}
             >
               {location.name}
             </button>
           ))}
         </nav>
+        <div className="border-t border-gray-200 p-4">
+          <a
+            href="/noktalama"
+            className="text-xs font-medium text-gray-600 underline decoration-gray-300 underline-offset-4 hover:text-gray-900"
+          >
+            Noktalama aracı
+          </a>
+        </div>
       </div>
     </>
   );
@@ -354,14 +360,6 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
   const [isPinching, setIsPinching] = useState(false);
   const [archiveVisible, setArchiveVisible] = useState(true);
   const [activePhoto, setActivePhoto] = useState<ArchivePhoto | null>(null);
-  const [placementAvailable] = useState(
-    () => CAN_EDIT
-      && typeof window !== 'undefined'
-      && new URLSearchParams(window.location.search).get('edit') === '1',
-  );
-  const [pickEnabled, setPickEnabled] = useState(placementAvailable);
-  const [pickSnippet, setPickSnippet] = useState<string | null>(null);
-  const [pickCopied, setPickCopied] = useState(false);
 
   const t = tourCopy[language];
   const activeLocation = locations[currentLocation];
@@ -391,10 +389,6 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
     [displayedLocationIndex],
   );
 
-  const pickLocationIndex = displayedLocationIndex >= 0
-    ? displayedLocationIndex
-    : currentLocation;
-
   const orbitControlsRef = useRef<OrbitControlsImpl | null>(null);
   const iconTexturesRef = useRef<THREE.Texture[]>([]);
 
@@ -411,7 +405,6 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
     }
 
     setDismissedError(null);
-    setPickSnippet(null);
     setCurrentLocation(index);
   }, []);
 
@@ -442,53 +435,6 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
   const handleLanguageToggle = useCallback(() => {
     onLanguageChange(language === 'tr' ? 'en' : 'tr');
   }, [language, onLanguageChange]);
-
-  const handlePick = useCallback((point: THREE.Vector3) => {
-    // Normalize to the ±5 hotspot space; a radius of 3 keeps the values inside
-    // the same range the tour uses for hotspot positions.
-    const normalized = point.clone().normalize().multiplyScalar(3);
-    const snippet = JSON.stringify({
-      location: pickLocationIndex,
-      position: {
-        x: Number(normalized.x.toFixed(2)),
-        y: Number(normalized.y.toFixed(2)),
-        z: Number(normalized.z.toFixed(2)),
-      },
-    }, null, 2);
-
-    setPickSnippet(snippet);
-    setPickCopied(false);
-
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(snippet)
-        .then(() => {
-          setPickCopied(true);
-          window.setTimeout(() => setPickCopied(false), 1800);
-        })
-        .catch(() => {
-          // The snippet stays selectable when the clipboard is unavailable.
-        });
-    }
-  }, [pickLocationIndex]);
-
-  const handleCopySnippet = useCallback(() => {
-    if (!pickSnippet) {
-      return;
-    }
-
-    if (!navigator.clipboard?.writeText) {
-      return;
-    }
-
-    void navigator.clipboard.writeText(pickSnippet)
-      .then(() => {
-        setPickCopied(true);
-        window.setTimeout(() => setPickCopied(false), 1800);
-      })
-      .catch(() => {});
-  }, [pickSnippet]);
-
-
 
   useEffect(() => {
     let cancelled = false;
@@ -524,12 +470,20 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
   }, []);
 
   useEffect(() => {
-    if (!displayedLocation?.initialCameraTarget || !orbitControlsRef.current) {
+    const controls = orbitControlsRef.current;
+    if (!controls || !displayedLocation) {
       return;
     }
 
-    orbitControlsRef.current.target.set(...displayedLocation.initialCameraTarget);
-    orbitControlsRef.current.update();
+    const target = displayedLocation.initialCameraTarget ?? DEFAULT_LOOK_TARGET;
+    const targetVector = new THREE.Vector3(...target);
+    const direction = targetVector.clone().sub(new THREE.Vector3(0, 0, 0.1)).normalize();
+    const offset = direction.clone().negate();
+
+    controls.target.copy(targetVector);
+    controls.setAzimuthalAngle(Math.atan2(offset.x, offset.z));
+    controls.setPolarAngle(Math.acos(Math.min(1, Math.max(-1, offset.y))));
+    controls.update();
   }, [displayedLocation]);
 
   useEffect(() => {
@@ -593,11 +547,7 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
             gl.setClearColor(0x111827, 1);
           }}
         >
-          <Panorama
-            texture={texture}
-            rotation={panoramaRotation}
-            onPick={CAN_EDIT && pickEnabled ? handlePick : undefined}
-          />
+          <Panorama texture={texture} rotation={panoramaRotation} />
           <PanoramaZoom
             controlsRef={orbitControlsRef}
             onPinchChange={handlePinchChange}
@@ -640,7 +590,7 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
       {!hasTexture && isLoading && !error && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80">
           <div className="flex flex-col items-center">
-            <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+            <div className="w-16 h-16 border-4 border-[#d09a5e] border-t-transparent rounded-full animate-spin mb-4"></div>
             <p className="text-white text-lg">{t.loadingText}</p>
           </div>
         </div>
@@ -654,7 +604,7 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
             <button
               type="button"
               onClick={handleRetry}
-              className="mt-4 rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+              className="mt-4 rounded-full bg-[#8a5a2b] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#744a24]"
             >
               {t.retry}
             </button>
@@ -755,19 +705,6 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
         />
       )}
 
-      {CAN_EDIT && placementAvailable && (
-        <PlacementHelper
-          enabled={pickEnabled}
-          language={language}
-          locationIndex={pickLocationIndex}
-          locationName={locations[pickLocationIndex].name[language]}
-          snippet={pickSnippet}
-          copied={pickCopied}
-          onToggle={() => setPickEnabled(previous => !previous)}
-          onCopy={handleCopySnippet}
-        />
-      )}
-
       <Sidebar
         locations={locations}
         currentLocation={currentLocation}
@@ -779,7 +716,7 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
 
       {showCredit && (
         <div className="fixed bottom-4 left-1/2 z-40 max-sm:w-[calc(100vw-1.5rem)] w-[calc(100vw-1rem)] -translate-x-1/2 rounded-full bg-white/90 shadow-md sm:w-fit sm:px-1 max-sm:bottom-2">
-          <p className="block max-w-full transition-colors hover:bg-white rounded-full select-none break-words p-2 text-center text-[10px] sm:text-sm">
+          <p className="block max-w-full transition-colors hover:bg-white rounded-full select-none break-words p-2 text-center text-[10px] text-gray-800 sm:text-sm">
             {t.credit.prefix}{' '}
             <a href="https://www.balsanalgezi.com" target="_blank" rel="noopener noreferrer" className="underline cursor-pointer">{t.credit.source}</a>{' '}
             {t.credit.separator}{' '}

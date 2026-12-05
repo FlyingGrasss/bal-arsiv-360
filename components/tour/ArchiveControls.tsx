@@ -38,8 +38,8 @@ export function ArchiveControls({
       className={[
         "inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors backdrop-blur-sm",
         visible
-          ? "border-accent/60 bg-accent/15 text-accent-strong"
-          : "border-line bg-ink-soft/90 text-paper-dim hover:border-line-strong hover:text-paper",
+          ? "border-white/80 bg-white/95 text-gray-900"
+          : "border-white/25 bg-black/45 text-white/85 hover:bg-black/60",
       ].join(" ")}
     >
       <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -49,8 +49,8 @@ export function ArchiveControls({
         className={[
           "min-w-5 rounded-full px-1.5 py-0.5 text-center text-[10px] leading-none tabular-nums",
           visible
-            ? "bg-accent/20 text-accent-strong"
-            : "border border-line bg-ink text-muted",
+            ? "bg-gray-900 text-white"
+            : "border border-white/20 bg-white/10 text-white/80",
         ].join(" ")}
       >
         {count}

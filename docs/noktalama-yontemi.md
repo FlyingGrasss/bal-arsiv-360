@@ -191,3 +191,23 @@ Bu kaynaklar 4 Aralık 2026’da kontrol edilmiştir.
 **Değerlendirme**
 
 17. *Long-Term Visual Localization Benchmark* — [visuallocalization.net/benchmark](https://www.visuallocalization.net/benchmark)
+
+## 10. Bu projede çalışan prototip
+
+Belgedeki yöntemin elle işaretleme adımı `/noktalama` aracında uygulandı:
+arşiv fotoğrafı ile panorama yan yana açılır, fotoğrafın dört köşesi panoramada
+TL → TR → BR → BL sırasıyla işaretlenir, fotoğraf canlı olarak perspektifli
+şekilde önizlenir. Araç yatay/dikey açıyı, yerel oranı ve köşe sırasının
+bozulup bozulmadığını gösterir; sonuç `stitched` verisi olarak kopyalanır.
+
+İlk üç hizalama:
+
+| Fotoğraf | Konum | Ölçülen oran | Fotoğraf oranı |
+|---|---|---:|---:|
+| Derslikte Sıralar | Örnek Sınıf | 1.77 | 1.71 |
+| Tiyatro Kulübü | Konferans Salonu | 1.62 | 1.61 |
+| Yemekhane / Tören Alanı | Tören Alanı | 0.86 | 0.98 |
+
+Bu, otomatik eşleştirme değildir; **ground truth üretimidir**. AI eşleştirici
+karşılaştırması için 6. bölümdeki deney planı ayrıca uygulanmalıdır. Dört köşe
+hizalaması düzlemsel bir görselleştirmedir, 3B rekonstrüksiyon değildir.

@@ -1,58 +1,94 @@
-# Arşiv Fotoğrafları Veri Seti
+# Arşiv Fotoğrafları ve Noktalama ile Hizalama
 
-`content/archive-photos.ts`, 3B kampüs turunda seçili panorama konumlarının önüne yerleştirilen düz arşiv fotoğraflarını tanımlar. Fotoğraflar 360° değildir; turda tarihsel birer panel olarak görünürler.
+`content/archive-photos.ts`, turda gösterilen arşiv fotoğraflarını tanımlar. Bir
+fotoğrafın 3B panoramada görünmesi için `stitched` alanı gerekir; alan yoksa
+fotoğraf yalnızca sağ alttaki arşiv şeridinde ve detay penceresinde görünür.
 
 ## 1. `location`: hangi panorama?
 
-`location`, `lib/tour-data.ts` içindeki `locations` dizisinin **0 tabanlı** sırasıdır. Panorama dosya numarasıyla aynı olmak zorunda değildir. Dizide toplam **44** konum vardır; ilk ve son kayıt:
+`location`, `lib/tour-data.ts` içindeki `locations` dizisinin **0 tabanlı**
+sırasıdır. Dizide 44 konum vardır; ilk ve son kayıt:
 
-| Index | `locations[index].name.tr` |
+| Index | Konum |
 |---:|---|
 | 0 | Giriş |
 | 43 | Konferans Salonu |
 
-Aradaki eşleşmeyi `lib/tour-data.ts` dosyasındaki diziyi sayarak veya `locations[index].name.tr` ile kontrol edin. Örnek: `location: 39` → `locations[39]` (A Blok Önü).
+Örnek: `location: 17` → Örnek Sınıf. Panorama dosya numarasıyla aynı olmak
+zorunda değildir.
 
-## 2. `position`: fotoğraf nerede durur?
+## 2. `stitched`: dört köşe işaretleme
 
-Değerler yaklaşık **−5..5** aralığındadır ve render sırasında **50 ile çarpılır**. `x` sağ/sol, `y` yükseklik, `z` derinliktir. Çoğu konumda başlangıç kamerası **−z** yönüne bakar; Giriş konumu ise **−x** yönüne bakar. En doğrusu, `?edit=1` ile tıklayarak koordinatı doğrudan almaktır.
+```ts
+stitched: {
+  corners: [
+    { x, y, z }, // TL — sol üst
+    { x, y, z }, // TR — sağ üst
+    { x, y, z }, // BR — sağ alt
+    { x, y, z }, // BL — sol alt
+  ],
+  opacity?: number, // isteğe bağlı, varsayılan 0.96
+}
+```
 
-`width` isteğe bağlıdır; verilmezse **0.6** dünya birimi kullanılır. `aspect` (genişlik / yükseklik) panelin yüksekliğini belirler.
+Köşeler **birim dünya yönleridir**; fotoğrafın dört köşesinin panoramada
+durması gereken yönü gösterir. Değerler `panoramaRotation` ve panorama
+görseline bağlıdır: bu ikisi değişirse hizalama yeniden yapılmalıdır.
 
-## 3. Yeni fotoğraf ekleme
+`position` alanı eski elle yerleştirmedir ve artık 3B katmanda kullanılmaz.
+Hizalanmamış bir fotoğrafı 3B katmandan kaldırmak için `stitched` alanını silmek
+yeterlidir; kayıt arşiv şeridinde kalmaya devam eder.
 
-1. `public/archive/<id>/display.webp` ve `public/archive/<id>/preview.webp` dosyalarını ekleyin. `<id>`, kaydın `id` alanıyla aynı olmalı.
-2. `content/archive-photos.ts` içindeki `archivePhotos` dizisine bir kayıt ekleyin.
-3. `aspect` değerini görselin gerçek genişlik / yükseklik oranıyla güncelleyin; yanlış oran fotoğrafı ezer.
-4. `title`, `note` ve `credit` alanlarını TR/EN doldurun. Dosya UTF-8'dir; Türkçe karakterleri doğrudan yazın.
-5. `year` tek dizedir; `content/scenes.json` içindeki `dateLabel.tr` değerini kullanın.
+## 3. `/noktalama` aracıyla hizalama
 
-## 4. Taşıma, gizleme, silme
+1. `pnpm dev` ile geliştirme sunucusunu başlat.
+2. `http://localhost:3000/noktalama` adresini aç.
+3. Soldan arşiv fotoğrafını ve panorama konumunu seç.
+4. Panoramayı sürükle; yakınlaşmak için tekerleği veya çift tıklamayı kullan.
+5. Fotoğrafın dört köşesini **TL → TR → BR → BL** sırasıyla tıkla.
+6. Sağdaki önizleme ve oran uyarısını kontrol et. Oran, fotoğrafınkinden
+   %35'ten fazla sapıyorsa köşeleri daralt veya genişlet.
+7. "Kopyala" ile çıkan `stitched` bloğunu `content/archive-photos.ts`
+   içindeki ilgili kayda yapıştır.
+8. Turu yenile; fotoğraf seçtiğin yüzeye oturmuş olmalı.
 
-- **Taşı:** `position` değerlerini değiştirin.
-- **Gizle:** `hidden: true` ekleyin; kayıt silinmez.
-- **Sil:** kaydı diziden kaldırın; kullanılmayan görselleri `public/archive/<id>/` altından temizleyin.
+Köşe sırası yanlışsa fotoğraf ters veya iç içe görünür; araç bunu "convex"
+uyarısıyla bildirir. Dört nokta, fotoğrafın **içeriğinin** köşeleri olmalı;
+taramadaki beyaz kenar payını hedefleme.
 
-## 5. `?edit=1` ile koordinat alma (geliştirme)
+## 4. Yeni fotoğraf ekleme
 
-Tur sayfasını geliştirme sunucusunda `?edit=1` ile açın (ör. `http://localhost:3000/?edit=1`). Panoramada fotoğrafın durmasını istediğiniz noktaya tıklayın; koordinatlar panoya hazır bir `{ location, position }` snippet'i olarak kopyalanır (değerler ±5 uzayında, yarıçapı 3 olan bir noktadan gelir). Snippet'i `content/archive-photos.ts` içindeki ilgili kayda yapıştırın; `location` alanını mevcut kaydınkiyle değiştirin. Bu mod yalnızca geliştirme içindir.
+1. `public/archive/<id>/display.webp`, `preview.webp` ve `thumb.webp` ekle.
+2. `archivePhotos` dizisine bir kayıt ekle.
+3. `aspect` = görselin gerçek genişlik / yükseklik oranı.
+4. `title`, `note`, `credit` alanlarını TR/EN doldur.
+5. Hizalamak için `/noktalama` aracını kullan.
+
+## 5. Taşıma, gizleme, silme
+
+- **Taşı:** `/noktalama` ile köşeleri yeniden işaretle.
+- **3B'den kaldır:** `stitched` alanını sil; şeritte kalır.
+- **Tamamen gizle:** `hidden: true` ekle.
+- **Sil:** kaydı diziden kaldır; kullanılmayan görselleri temizle.
 
 ## 6. Örnek kayıtlar
 
-| id | location | Konum | position (x, y, z) | aspect |
+| id | location | Konum | stitched | aspect |
 |---|---:|---|---|---:|
-| `ana-bina-girisi` | 0 | Giriş | −2.8, 0.25, −0.2 | 1.5275 |
-| `ana-bina-bahce` | 39 | A Blok Önü | 1.6, 0.35, −2.5 | 1.561 |
-| `yemekhane-toren` | 42 | Tören Alanı | −1.8, 0.3, −2.4 | 0.9842 |
-| `kampus-yolu` | 10 | Dörtyol | 0.5, 0.2, −2.9 | 1.561 |
-| `koru-cardak` | 20 | Koru (C Blok Yanı) | −2.0, 0.15, −2.2 | 1.5826 |
-| `derslik` | 17 | Örnek Sınıf | 1.4, 0.4, −2.6 | 1.707 |
-| `ogretmenler-1970ler` | 15 | A Blok Öğretmen Girişi | −1.5, 0.5, −2.4 | 1.2879 |
-| `voleybol-1983` | 40 | Spor Sahası | 0.8, 0.3, −2.7 | 1.7778 |
-| `tiyatro-1960lar` | 43 | Konferans Salonu | −1.1, 0.25, −2.6 | 1.6077 |
-| `su-kulesi` | 28 | Koru (A Blok Arkası) | 1.2, 0.45, −2.5 | 1.567 |
+| `derslik` | 17 | Örnek Sınıf | evet | 1.707 |
+| `tiyatro-1960lar` | 43 | Konferans Salonu | evet | 1.608 |
+| `yemekhane-toren` | 42 | Tören Alanı | evet | 0.984 |
+| `ana-bina-girisi` | 0 | Giriş | hayır | 1.528 |
+| `voleybol-1983` | 40 | Spor Sahası | hayır | 1.778 |
+| `ogretmenler-1970ler` | 15 | A Blok Öğretmen Girişi | hayır | 1.288 |
 
-## 7. Yayın ve dürüstlük
+Kalan kayıtlar şeritte ve detay penceresinde erişilebilir.
 
-- İçerik derleme zamanında paketlenir; değişiklikten sonra yeniden build/deploy gerekir. Dosyayı kaydetmek canlı siteyi güncellemez.
-- Turdaki arşiv fotoğrafı **tarihsel kanıttır**. İçinde durduğu 360° çevre ise güncel kampüs panoramasıdır; aynı döneme ait değildir ve tarihsel kanıt sayılmaz.
+## 7. Sınırlar ve dürüstlük
+
+- Dört köşe, düzlemsel bir projeksiyon hizalamasıdır; 3B sahneyi yeniden
+  kurmaz. Farklı kamera konumu, derinlik ve örtüşme düzeltilmez.
+- Hizalama bir **görselleştirmedir**; fotoğrafın kendisi tarihsel kanıttır,
+  panorama ise güncel kampüstür.
+- İçerik derleme zamanında paketlenir; değişiklikten sonra yeniden build/deploy
+  gerekir.

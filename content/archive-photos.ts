@@ -1,25 +1,33 @@
 // BAL Arşiv 360 — 3B tur içinde gösterilen arşiv fotoğrafları.
 //
-// `position` birimleri: değerler yaklaşık -5..5 aralığındadır ve render sırasında
-// 50 ile çarpılır. x sağ/sol, y yükseklik, z derinliktir; negatif z başlangıç
-// kamerasının önüdür.
+// 3B katmanda yalnızca `stitched` alanı olan fotoğraflar görünür. `stitched.corners`
+// fotoğrafın TL, TR, BR, BL köşelerinin dünya yönleridir (birim vektör).
+//
+// En kolay hizalama yolu:
+// 1. `pnpm dev` çalışırken /noktalama adresini aç.
+// 2. Fotoğrafı ve panoramayı seç, dört köşeyi sırayla tıkla.
+// 3. "Kopyala" ile çıkan `stitched` bloğunu bu dosyadaki kayda yapıştır.
+//
+// `position` eski/elle yerleştirme alanıdır; artık 3B katmanda kullanılmıyor.
+// Hizalanmamış fotoğraflar turun sağ alt köşesindeki arşiv şeridinde görünür.
 //
 // Yeni kayıt eklemek için:
-// 1. display.webp ve preview.webp dosyalarını public/archive/<id>/ altına koy.
+// 1. display.webp, preview.webp ve thumb.webp dosyalarını public/archive/<id>/ altına koy.
 // 2. Aşağıdaki diziye bir ArchivePhoto nesnesi ekle.
 // 3. `location` = lib/tour-data.ts içindeki `locations` dizisinin 0 tabanlı indeksi.
 // 4. `aspect` = görselin genişlik / yükseklik oranı.
-// Geliştirmede ?edit=1 ile panoramaya tıklayınca kopyalanan position snippet'ini
-// doğrudan bu dosyaya yapıştırabilirsin.
 //
 // title, note ve credit alanları TR/EN yazılır. Dosya UTF-8'dir.
 
 export type LocalizedString = { tr: string; en: string };
 
+export type ArchiveCorner = { x: number; y: number; z: number };
+
 export type ArchivePhoto = {
   id: string;
   location: number; // lib/tour-data.ts içindeki locations dizisinin 0 tabanlı indeksi
-  position: { x: number; y: number; z: number }; // -5..5; render'da 50 ile çarpılır
+  /** Eski elle yerleştirme; 3B katmanda kullanılmıyor. */
+  position?: { x: number; y: number; z: number };
   image: string; // "/archive/<id>/display.webp"
   aspect: number; // genişlik / yükseklik
   width?: number; // isteğe bağlı dünya genişliği; varsayılan 0.6
@@ -28,6 +36,11 @@ export type ArchivePhoto = {
   note: LocalizedString;
   credit?: LocalizedString;
   hidden?: boolean;
+  /** Dört köşe işaretlemesi; varsa fotoğraf panoramaya perspektifli oturtulur. */
+  stitched?: {
+    corners: [ArchiveCorner, ArchiveCorner, ArchiveCorner, ArchiveCorner];
+    opacity?: number;
+  };
 };
 
 export const archivePhotos: ArchivePhoto[] = [
@@ -75,6 +88,14 @@ export const archivePhotos: ArchivePhoto[] = [
       en: "The dining hall, main building and ceremony area together. This colour print is held without a recorded year.",
     },
     credit: { tr: "BAL Arşivi", en: "BAL Archive" },
+    stitched: {
+      corners: [
+        { x: -0.5841, y: 0.2708, z: -0.7652 },
+        { x: -0.2058, y: 0.3258, z: -0.9228 },
+        { x: -0.2126, y: -0.2024, z: -0.9559 },
+        { x: -0.5962, y: -0.1664, z: -0.7854 },
+      ],
+    },
   },
   {
     id: "kampus-yolu",
@@ -120,6 +141,14 @@ export const archivePhotos: ArchivePhoto[] = [
       en: "A classroom with desks and students. The archive record does not include a year or room number.",
     },
     credit: { tr: "BAL Arşivi", en: "BAL Archive" },
+    stitched: {
+      corners: [
+        { x: -0.4781, y: 0.4167, z: -0.7731 },
+        { x: 0.3785, y: 0.4258, z: -0.8218 },
+        { x: 0.416, y: -0.1036, z: -0.9034 },
+        { x: -0.5242, y: -0.0797, z: -0.8479 },
+      ],
+    },
   },
   {
     id: "ogretmenler-1970ler",
@@ -165,6 +194,14 @@ export const archivePhotos: ArchivePhoto[] = [
       en: "The theatre club in the 1960s. The date comes from the archive file name.",
     },
     credit: { tr: "BAL Arşivi", en: "BAL Archive" },
+    stitched: {
+      corners: [
+        { x: -0.2485, y: 0.2786, z: -0.9277 },
+        { x: 0.4861, y: 0.267, z: -0.8321 },
+        { x: 0.4969, y: -0.1768, z: -0.8496 },
+        { x: -0.2506, y: -0.2159, z: -0.9437 },
+      ],
+    },
   },
   {
     id: "su-kulesi",

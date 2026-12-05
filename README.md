@@ -4,6 +4,7 @@ Bornova Anadolu Lisesi arşivi için iki yüzeyli bir uygulama:
 
 - **`/` — 360° kampüs turu.** `balsanalgezi.com` turunun bu depoya taşınmış hâli: 44 konum, kademeli panorama yükleme, ok gezinmesi, TR/EN arayüz. Arşiv fotoğrafları panoramaların içine, ilgili konumda 3B paneller olarak yerleştirilir. Veri: `content/archive-photos.ts`; kullanım: `docs/arsiv-fotograflari.md`.
 - **`/lab` — üç modlu arşiv laboratuvarı.** Sergi, Portal 360 ve AI 360 karşılaştırması.
+- **`/noktalama` — iç hizalama aracı.** Arşiv fotoğrafının dört köşesini panoramada işaretleyip `stitched` verisini üretir.
 
 Lab modları:
 
@@ -54,8 +55,8 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3000` for the tour and `http://localhost:3000/lab` for the lab.
-Add `?edit=1` to the tour URL in development to copy archive-photo placements.
+Open `http://localhost:3000` for the tour, `/lab` for the lab and `/noktalama` for
+the alignment tool.
 
 ## Generate the AI 360 panoramas
 
@@ -141,7 +142,9 @@ optimizer, so the derivatives stay portable.
 ```text
 app/(tour)/              tour route, metadata, panorama preload
 app/lab/                 lab route
-components/tour/         tour shell, archive overlays, placement helper
+app/noktalama/           four-corner alignment tool
+components/tour/         tour shell, stitched archive overlays
+components/noktalama/    alignment editor and viewer
 components/panorama/     progressive panorama sphere and zoom
 components/lab/          header, mode tabs, scene rail, caption, viewers
 content/                 scene metadata, generated manifest, archive-photo data
