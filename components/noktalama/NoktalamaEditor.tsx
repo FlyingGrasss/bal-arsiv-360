@@ -125,8 +125,9 @@ export function NoktalamaEditor() {
               Noktalama — Arşiv Hizalaması
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-paper-dim">
-              Eski fotoğrafın dört köşesini panoramada işaretle; fotoğraf seçtiğin
-              yüzeye perspektifli olarak otursun.
+              Eski fotoğrafın dört köşesini panoramada <span className="text-paper">aynı düz
+              yüzeyde</span> işaretle; fotoğraf o yüzeye perspektifli olarak otursun.
+              Boşlukta işaretlersen fotoğraf havada durur.
             </p>
           </div>
           <span className="rounded-full border border-line bg-ink-soft px-3 py-1 text-xs text-muted">
@@ -138,6 +139,22 @@ export function NoktalamaEditor() {
       <main className="mx-auto grid max-w-7xl gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[minmax(300px,380px)_1fr]">
         <aside className="space-y-3">
           <div className="grid gap-2 rounded-xl border border-line bg-ink-soft p-3">
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => changePhoto("yemekhane-toren")}
+                className="rounded-full border border-line bg-ink px-2.5 py-1 text-[10px] text-paper-dim transition-colors hover:border-line-strong hover:text-paper"
+              >
+                Örnek: Tören Alanı
+              </button>
+              <button
+                type="button"
+                onClick={() => changePhoto("derslik")}
+                className="rounded-full border border-line bg-ink px-2.5 py-1 text-[10px] text-paper-dim transition-colors hover:border-line-strong hover:text-paper"
+              >
+                Örnek: Derslik
+              </button>
+            </div>
             <label className="grid gap-1 text-xs text-paper-dim">
               Arşiv fotoğrafı
               <select
