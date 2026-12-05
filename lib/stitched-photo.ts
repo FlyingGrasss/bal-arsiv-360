@@ -20,18 +20,17 @@ function normalizeCorner(corner: StitchedCorner): StitchedCorner {
   return { x: corner.x / length, y: corner.y / length, z: corner.z / length };
 }
 
-function cornerPosition(corner: StitchedCorner, radius: number): [number, number, number] {
-  const direction = normalizeCorner(corner);
-  return [direction.x * radius, direction.y * radius, direction.z * radius];
-}
-
 /**
- * A four-vertex patch. With the camera at the sphere centre, the four corner
- * directions define the projection exactly; UVs are pinned to TL, TR, BR, BL
- * so the photo is not mirrored or upside down.
+ * A four-vertex planar patch. The corners come from fitPlanarQuad and share a
+ * real plane, so the two triangles cannot fold. UVs are pinned to TL, TR, BR,
+ * BL so the photo is not mirrored or upside down.
  */
-export function createStitchedGeometry(corners: StitchedCorners): BufferGeometry {
-  const positions = corners.flatMap((corner) => cornerPosition(corner, STITCHED_RADIUS));
+export function createPlanarStitchedGeometry(corners: StitchedCorners): BufferGeometry {
+  const positions = corners.flatMap((corner) => [
+    corner.x * STITCHED_RADIUS,
+    corner.y * STITCHED_RADIUS,
+    corner.z * STITCHED_RADIUS,
+  ]);
   const geometry = new BufferGeometry();
 
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
@@ -45,12 +44,15 @@ export function createStitchedGeometry(corners: StitchedCorners): BufferGeometry
 }
 
 /**
- * Thin bronze border around the patch, slightly in front of the photo.
+ * Thin bronze border around the planar patch, slightly in front of the photo.
  */
-export function createStitchedBorderGeometry(corners: StitchedCorners): BufferGeometry {
-  const positions = corners.flatMap((corner) =>
-    cornerPosition(corner, STITCHED_RADIUS - 0.35),
-  );
+export function createPlanarBorderGeometry(corners: StitchedCorners): BufferGeometry {
+  const factor = (STITCHED_RADIUS - 0.35) / STITCHED_RADIUS;
+  const positions = corners.flatMap((corner) => [
+    corner.x * STITCHED_RADIUS * factor,
+    corner.y * STITCHED_RADIUS * factor,
+    corner.z * STITCHED_RADIUS * factor,
+  ]);
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
   geometry.computeBoundingSphere();
@@ -134,6 +136,211 @@ export function measureStitchedQuad(corners: StitchedCorners): StitchedMetrics {
     heightDeg: (height * 180) / Math.PI,
     aspect: height > 0 ? width / height : 0,
     convex,
+  };
+}
+
+function dot(first: StitchedCorner, second: StitchedCorner): number {
+  return first.x * second.x + first.y * second.y + first.z * second.z;
+}
+
+function cross(first: StitchedCorner, second: StitchedCorner): StitchedCorner {
+  return {
+    x: first.y * second.z - first.z * second.y,
+    y: first.z * second.x - first.x * second.z,
+    z: first.x * second.y - first.y * second.x,
+  };
+}
+
+function subtract(first: StitchedCorner, second: StitchedCorner): StitchedCorner {
+  return { x: first.x - second.x, y: first.y - second.y, z: first.z - second.z };
+}
+
+function scale(vector: StitchedCorner, factor: number): StitchedCorner {
+  return { x: vector.x * factor, y: vector.y * factor, z: vector.z * factor };
+}
+
+type PlanarProjection = {
+  point: StitchedCorner;
+  screen: { x: number; y: number };
+};
+
+function projectToPlaneBasis(
+  points: StitchedCorner[],
+  center: StitchedCorner,
+): PlanarProjection[] {
+  const worldUp =
+    Math.abs(center.y) > 0.94
+      ? { x: 0, y: 0, z: 1 }
+      : { x: 0, y: 1, z: 0 };
+  let right = cross(worldUp, center);
+  const rightLength = Math.hypot(right.x, right.y, right.z) || 1;
+  right = scale(right, 1 / rightLength);
+  const up = cross(center, right);
+
+  return points.map((point) => {
+    const depth = dot(point, center) || 1;
+    return {
+      point,
+      screen: {
+        x: dot(point, right) / depth,
+        y: dot(point, up) / depth,
+      },
+    };
+  });
+}
+
+function isConvex(projected: PlanarProjection[]): boolean {
+  if (projected.length !== 4) {
+    return false;
+  }
+
+  let sign = 0;
+  for (let index = 0; index < projected.length; index += 1) {
+    const current = projected[index].screen;
+    const next = projected[(index + 1) % projected.length].screen;
+    const after = projected[(index + 2) % projected.length].screen;
+    const value =
+      (next.x - current.x) * (after.y - next.y) -
+      (next.y - current.y) * (after.x - next.x);
+
+    if (Math.abs(value) < 1e-9) {
+      return false;
+    }
+
+    if (sign === 0) {
+      sign = Math.sign(value);
+    } else if (Math.sign(value) !== sign) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function distance(first: StitchedCorner, second: StitchedCorner): number {
+  return Math.hypot(
+    first.x - second.x,
+    first.y - second.y,
+    first.z - second.z,
+  );
+}
+
+function orderLikeInput(cycle: PlanarProjection[], reference: StitchedCorner[]): StitchedCorner[] {
+  let best = cycle.map((entry) => entry.point);
+  let bestCost = Number.POSITIVE_INFINITY;
+
+  const candidates = [cycle, [...cycle].reverse()];
+  for (const candidate of candidates) {
+    for (let offset = 0; offset < candidate.length; offset += 1) {
+      const ordered = candidate.map(
+        (_, index) => candidate[(index + offset) % candidate.length].point,
+      );
+      const cost = ordered.reduce(
+        (total, point, index) => total + distance(point, reference[index]),
+        0,
+      );
+
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = ordered;
+      }
+    }
+  }
+
+  return best;
+}
+
+export type FittedQuad = {
+  /** Unit directions, used for ordering and metrics. */
+  corners: StitchedCorners;
+  /** Actual points on the fitted plane, used to build a fold-free mesh. */
+  planeCorners: StitchedCorners;
+  planeDeviationDeg: number;
+  reordered: boolean;
+};
+
+function projectOntoPlane(
+  corner: StitchedCorner,
+  normal: StitchedCorner,
+  planeOffset: number,
+): StitchedCorner {
+  return subtract(corner, scale(normal, dot(corner, normal) - planeOffset));
+}
+
+/**
+ * Projects the four clicked directions onto their best-fit plane. A planar
+ * quad cannot fold along its diagonal, which is what made non-planar clicks
+ * look like a torn photo. The corner order is also repaired if the clicks form
+ * a bow-tie.
+ */
+export function fitPlanarQuad(raw: StitchedCorners): FittedQuad | null {
+  const points = raw.map(normalizeCorner);
+  const center = normalizeCorner({
+    x: points[0].x + points[1].x + points[2].x + points[3].x,
+    y: points[0].y + points[1].y + points[2].y + points[3].y,
+    z: points[0].z + points[1].z + points[2].z + points[3].z,
+  });
+
+  let normal = cross(subtract(points[1], points[0]), subtract(points[2], points[0]));
+  if (Math.hypot(normal.x, normal.y, normal.z) < 1e-6) {
+    normal = cross(subtract(points[2], points[0]), subtract(points[3], points[0]));
+  }
+  if (Math.hypot(normal.x, normal.y, normal.z) < 1e-6) {
+    return null;
+  }
+
+  normal = normalizeCorner(normal);
+  if (dot(normal, center) < 0) {
+    normal = scale(normal, -1);
+  }
+
+  const planeOffset = dot(center, normal);
+  const projected = points.map((point) =>
+    normalizeCorner(
+      subtract(point, scale(normal, dot(point, normal) - planeOffset)),
+    ),
+  );
+
+  const projectedBasis = projectToPlaneBasis(projected, center);
+  if (!isConvex(projectedBasis)) {
+    const sorted = projectToPlaneBasis(projected, center).sort(
+      (first, second) =>
+        Math.atan2(first.screen.y, first.screen.x) -
+        Math.atan2(second.screen.y, second.screen.x),
+    );
+    const ordered = orderLikeInput(sorted, points);
+    const orderedBasis = projectToPlaneBasis(ordered, center);
+    if (!isConvex(orderedBasis)) {
+      return null;
+    }
+
+    return {
+      corners: ordered as StitchedCorners,
+      planeCorners: ordered.map((corner) =>
+        projectOntoPlane(corner, normal, planeOffset),
+      ) as StitchedCorners,
+      planeDeviationDeg: Math.max(
+        ...points.map(
+          (point, index) =>
+            (angleBetween(point, ordered[index]) * 180) / Math.PI,
+        ),
+      ),
+      reordered: true,
+    };
+  }
+
+  return {
+    corners: projected as StitchedCorners,
+    planeCorners: projected.map((corner) =>
+      projectOntoPlane(corner, normal, planeOffset),
+    ) as StitchedCorners,
+    planeDeviationDeg: Math.max(
+      ...points.map(
+        (point, index) =>
+          (angleBetween(point, projected[index]) * 180) / Math.PI,
+      ),
+    ),
+    reordered: false,
   };
 }
 

@@ -45,12 +45,18 @@ yeterlidir; kayıt arşiv şeridinde kalmaya devam eder.
 2. `http://localhost:3000/noktalama` adresini aç.
 3. Soldan arşiv fotoğrafını ve panorama konumunu seç.
 4. Panoramayı sürükle; yakınlaşmak için tekerleği veya çift tıklamayı kullan.
-5. Fotoğrafın dört köşesini **TL → TR → BR → BL** sırasıyla tıkla.
-6. Sağdaki önizleme ve oran uyarısını kontrol et. Oran, fotoğrafınkinden
-   %35'ten fazla sapıyorsa köşeleri daralt veya genişlet.
+5. **Aynı düz yüzeyin** (duvar, cephe, pano) dört köşesini **TL → TR → BR → BL**
+   sırasıyla tıkla. Boşlukta veya farklı derinliklerde tıklarsan fotoğraf havada
+   durur; araç yine katlanmayı engeller ama yüzeyi sen seçmelisin.
+6. Sağdaki önizleme, oran ve **düzlem sapması** uyarısını kontrol et. Sapma
+   büyükse köşeler aynı yüzeyde değildir; yeniden işaretle.
 7. "Kopyala" ile çıkan `stitched` bloğunu `content/archive-photos.ts`
    içindeki ilgili kayda yapıştır.
 8. Turu yenile; fotoğraf seçtiğin yüzeye oturmuş olmalı.
+
+Araç dört ham tıklamayı en iyi düzleme izdüşürür ve köşe sırası bozuksa
+düzeltir. Böylece düzlemsel olmayan tıklamalar fotoğrafı iki üçgen arasında
+katlamaz. Geçerli bir düzlem oluşmazsa snippet üretilmez.
 
 Köşe sırası yanlışsa fotoğraf ters veya iç içe görünür; araç bunu "convex"
 uyarısıyla bildirir. Dört nokta, fotoğrafın **içeriğinin** köşeleri olmalı;

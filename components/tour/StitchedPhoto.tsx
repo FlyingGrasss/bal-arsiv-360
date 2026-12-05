@@ -7,8 +7,9 @@ import type { ArchivePhoto } from "@/content/archive-photos";
 import { getArchiveFeatherMap, useArchiveTexture } from "@/lib/archive-photo-texture";
 import { markHotspotInteraction } from "@/lib/panorama-interaction";
 import {
-  createStitchedBorderGeometry,
-  createStitchedGeometry,
+  createPlanarBorderGeometry,
+  createPlanarStitchedGeometry,
+  fitPlanarQuad,
   type StitchedCorners,
 } from "@/lib/stitched-photo";
 
@@ -30,13 +31,20 @@ export function StitchedPhoto({
   const [hovered, setHovered] = useState(false);
   const texture = useArchiveTexture(previewUrl(photo.image));
   const alphaMap = useMemo(() => getArchiveFeatherMap(), []);
-  const geometry = useMemo(() => createStitchedGeometry(corners), [corners]);
-  const borderGeometry = useMemo(() => createStitchedBorderGeometry(corners), [corners]);
+  const fitted = useMemo(() => fitPlanarQuad(corners), [corners]);
+  const geometry = useMemo(
+    () => (fitted ? createPlanarStitchedGeometry(fitted.planeCorners) : null),
+    [fitted],
+  );
+  const borderGeometry = useMemo(
+    () => (fitted ? createPlanarBorderGeometry(fitted.planeCorners) : null),
+    [fitted],
+  );
 
   useEffect(() => {
     return () => {
-      geometry.dispose();
-      borderGeometry.dispose();
+      geometry?.dispose();
+      borderGeometry?.dispose();
     };
   }, [geometry, borderGeometry]);
 
@@ -58,6 +66,10 @@ export function StitchedPhoto({
     event.stopPropagation();
     onSelect(photo);
   };
+
+  if (!geometry || !borderGeometry) {
+    return null;
+  }
 
   return (
     <mesh

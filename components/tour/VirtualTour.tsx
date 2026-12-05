@@ -31,10 +31,10 @@ const DEFAULT_LOOK_TARGET: [number, number, number] = [0, 0, 0];
 
 // --- Inline SVG Contents ---
 const INFO_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`;
-const ARROW_DOWN_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="#8a5a2b" stroke="#f2ece1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-down-icon lucide-arrow-big-down"><path d="M15 6v6h4l-7 7-7-7h4V6h6z"/></svg>`;
-const ARROW_LEFT_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="#8a5a2b" stroke="#f2ece1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-left"><path d="M18 15h-6v4l-7-7 7-7v4h6v6z"/></svg>`;
-const ARROW_RIGHT_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="#8a5a2b" stroke="#f2ece1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-right"><path d="M6 9h6V5l7 7-7 7v-4H6V9z"/></svg>`;
-const ARROW_UP_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="#8a5a2b" stroke="#f2ece1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-up-icon lucide-arrow-big-up"><path d="M9 18v-6H5l7-7 7 7h-4v6H9z"/></svg>`;
+const ARROW_DOWN_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="purple" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-down-icon lucide-arrow-big-down"><path d="M15 6v6h4l-7 7-7-7h4V6h6z"/></svg>`;
+const ARROW_LEFT_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="purple" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-left"><path d="M18 15h-6v4l-7-7 7-7v4h6v6z"/></svg>`;
+const ARROW_RIGHT_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="purple" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-right"><path d="M6 9h6V5l7 7-7 7v-4H6V9z"/></svg>`;
+const ARROW_UP_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 24 24" fill="purple" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-big-up-icon lucide-arrow-big-up"><path d="M9 18v-6H5l7-7 7 7h-4v6H9z"/></svg>`;
 // --- End Inline SVG Contents ---
 
 const createTextureFromSvgString = async (
@@ -321,8 +321,8 @@ function Sidebar({ locations, currentLocation, setCurrentLocation, isOpen, onClo
               onClick={() => handleLocationClick(location.originalIndex)}
               className={`block w-full cursor-pointer select-none text-left px-4 py-2 rounded-lg text-sm font-medium transition-colors
                 ${currentLocation === location.originalIndex
-                  ? 'bg-[#8a5a2b] text-white shadow-md'
-                  : 'text-gray-800 hover:bg-[#f2ece1]'
+                  ? 'bg-blue-600 text-white shadow-md'
+                  : 'text-gray-800 hover:bg-blue-50'
                 }`}
             >
               {location.name}
@@ -353,7 +353,6 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
   const [showModal, setShowModal] = useState(false);
   const [modalContent, setModalContent] = useState<InfoContent | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [showCredit, setShowCredit] = useState(true);
   const [dismissedError, setDismissedError] = useState<Error | null>(null);
   const [iconTextures, setIconTextures] = useState<HotspotIconTextures>(EMPTY_ICON_TEXTURES);
   const [isZoomedIn, setIsZoomedIn] = useState(false);
@@ -590,7 +589,7 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
       {!hasTexture && isLoading && !error && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80">
           <div className="flex flex-col items-center">
-            <div className="w-16 h-16 border-4 border-[#d09a5e] border-t-transparent rounded-full animate-spin mb-4"></div>
+            <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
             <p className="text-white text-lg">{t.loadingText}</p>
           </div>
         </div>
@@ -604,7 +603,7 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
             <button
               type="button"
               onClick={handleRetry}
-              className="mt-4 rounded-full bg-[#8a5a2b] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#744a24]"
+              className="mt-4 rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
             >
               {t.retry}
             </button>
@@ -714,28 +713,6 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
         locale={language}
       />
 
-      {showCredit && (
-        <div className="fixed bottom-4 left-1/2 z-40 max-sm:w-[calc(100vw-1.5rem)] w-[calc(100vw-1rem)] -translate-x-1/2 rounded-full bg-white/90 shadow-md sm:w-fit sm:px-1 max-sm:bottom-2">
-          <p className="block max-w-full transition-colors hover:bg-white rounded-full select-none break-words p-2 text-center text-[10px] text-gray-800 sm:text-sm">
-            {t.credit.prefix}{' '}
-            <a href="https://www.balsanalgezi.com" target="_blank" rel="noopener noreferrer" className="underline cursor-pointer">{t.credit.source}</a>{' '}
-            {t.credit.separator}{' '}
-            <a href="https://www.instagram.com/emre.bozqurt" target="_blank" rel="noopener noreferrer" className="underline cursor-pointer">{t.credit.emre}</a>
-            {' & '}
-            <a href="https://www.instagram.com/basar.muslu" target="_blank" rel="noopener noreferrer" className="underline cursor-pointer">{t.credit.basar}</a>
-            {' · '}
-            {t.credit.archiveLabel} {t.credit.archiveValue}
-          </p>
-          <button
-            type="button"
-            onClick={() => setShowCredit(false)}
-            className="absolute -right-3 -top-3 max-sm:-top-2.5 max-sm:-right-2.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/90 p-0 text-gray-600 shadow-md hover:bg-white hover:text-gray-900"
-            aria-label={t.closeButtonText}
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-      )}
     </div>
   );
 }

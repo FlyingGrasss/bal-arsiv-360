@@ -9,6 +9,7 @@ import { locations } from "@/lib/tour-data";
 import { useProgressivePanorama } from "@/components/panorama/useProgressivePanorama";
 import { NoktalamaViewer } from "@/components/noktalama/NoktalamaViewer";
 import {
+  fitPlanarQuad,
   measureStitchedQuad,
   type StitchedCorner,
   type StitchedCorners,
@@ -43,9 +44,14 @@ export function NoktalamaEditor() {
   );
   const ready = textureId === location.panoramaId;
 
-  const metrics = useMemo(
-    () => (points.length === 4 ? measureStitchedQuad(points as StitchedCorners) : null),
+  const fitted = useMemo(
+    () => (points.length === 4 ? fitPlanarQuad(points as StitchedCorners) : null),
     [points],
+  );
+
+  const metrics = useMemo(
+    () => (fitted ? measureStitchedQuad(fitted.corners) : null),
+    [fitted],
   );
 
   const aspectDelta = metrics
@@ -53,7 +59,7 @@ export function NoktalamaEditor() {
     : 0;
 
   const snippet = useMemo(() => {
-    if (points.length !== 4) {
+    if (points.length !== 4 || !fitted) {
       return null;
     }
 
@@ -64,7 +70,7 @@ export function NoktalamaEditor() {
       "  ],",
       "},",
     ].join("\n");
-  }, [points]);
+  }, [fitted, points]);
 
   const changePhoto = (nextId: string) => {
     const next = archivePhotos.find((entry) => entry.id === nextId);
@@ -93,7 +99,7 @@ export function NoktalamaEditor() {
   }, []);
 
   const copySnippet = () => {
-    if (!snippet) return;
+    if (!snippet || (points.length === 4 && !fitted)) return;
 
     if (!navigator.clipboard?.writeText) {
       return;
@@ -233,7 +239,12 @@ export function NoktalamaEditor() {
             </ul>
           </div>
 
-          {metrics ? (
+          {points.length === 4 && !fitted ? (
+            <div className="rounded-xl border border-red-900/60 bg-red-950/30 p-3 text-[11px] text-red-200">
+              Dört köşe geçerli bir düzlem oluşturmuyor. Köşeleri aynı yüzeyde ve
+              TL → TR → BR → BL sırasıyla yeniden işaretle.
+            </div>
+          ) : metrics && fitted ? (
             <div className="rounded-xl border border-line bg-ink-soft p-3 text-[11px]">
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div>
@@ -257,9 +268,22 @@ export function NoktalamaEditor() {
                   </span>
                 ) : null}
               </p>
+              <p className="mt-1 text-muted">
+                Düzlem sapması: {fitted.planeDeviationDeg.toFixed(1)}°
+                {fitted.planeDeviationDeg > 12 ? (
+                  <span className="ml-1 text-amber-300">
+                    · köşeler aynı yüzeyde değil
+                  </span>
+                ) : null}
+              </p>
+              {fitted.reordered ? (
+                <p className="mt-1 text-amber-300">
+                  Köşe sırası otomatik düzeltildi.
+                </p>
+              ) : null}
               {!metrics.convex ? (
                 <p className="mt-1 text-red-300">
-                  Köşeler iç içe veya sıra yanlış; TL → TR → BR → BL sırasını kontrol et.
+                  Köşeler iç içe; TL → TR → BR → BL sırasını kontrol et.
                 </p>
               ) : null}
             </div>
@@ -282,7 +306,10 @@ export function NoktalamaEditor() {
               id="stitched-snippet"
               className="mt-2 max-h-44 select-text overflow-auto whitespace-pre rounded-md border border-line bg-ink p-2 font-mono text-[10px] leading-relaxed text-paper-dim"
             >
-              {snippet ?? "Dört nokta işaretlendiğinde snippet burada görünür."}
+              {snippet
+                ?? (points.length === 4
+                  ? "Köşeler geçersiz; snippet üretilmedi."
+                  : "Dört nokta işaretlendiğinde snippet burada görünür.")}
             </pre>
             <p className="mt-1.5 text-[10px] text-muted">
               {photo.id} · location {locationIndex} · content/archive-photos.ts

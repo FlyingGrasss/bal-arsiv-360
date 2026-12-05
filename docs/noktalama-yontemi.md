@@ -211,3 +211,10 @@ bozulup bozulmadığını gösterir; sonuç `stitched` verisi olarak kopyalanır
 Bu, otomatik eşleştirme değildir; **ground truth üretimidir**. AI eşleştirici
 karşılaştırması için 6. bölümdeki deney planı ayrıca uygulanmalıdır. Dört köşe
 hizalaması düzlemsel bir görselleştirmedir, 3B rekonstrüksiyon değildir.
+
+Kaynak taramasında “noktalama” standart bir fotogrametri terimi olarak
+çıkmadı; literatürde karşılığı **nokta işaretleme**, **nokta atmak** ve
+**bağlama/kontrol noktası** olarak geçiyor. Prototip bu adımı dört köşe
+homografisiyle uygular. İlk sürümde dört tıklama aynı düzlemde değilse görüntü
+köşegen boyunca katlanıyordu; araç artık noktaları en iyi düzleme izdüşürüp
+köşe sırasını onarıyor, böylece katlanma oluşmuyor.

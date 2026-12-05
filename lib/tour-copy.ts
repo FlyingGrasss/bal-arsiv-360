@@ -10,15 +10,6 @@ export interface TourCopy {
   retry: string;
   languageToggleText: string;
   languageToggleLabel: string;
-  credit: {
-    prefix: string;
-    source: string;
-    separator: string;
-    archiveLabel: string;
-    archiveValue: string;
-    emre: string;
-    basar: string;
-  };
 }
 
 export const tourCopy: Record<Language, TourCopy> = {
@@ -32,15 +23,6 @@ export const tourCopy: Record<Language, TourCopy> = {
     retry: 'Tekrar dene',
     languageToggleText: 'EN',
     languageToggleLabel: 'İngilizceye geç',
-    credit: {
-      prefix: '360° panoramalar:',
-      source: 'balsanalgezi.com',
-      separator: '—',
-      archiveLabel: 'Arşiv:',
-      archiveValue: 'BAL Arşivi',
-      emre: 'Emre Bozkurt',
-      basar: 'Ali Başar Muslu',
-    },
   },
   en: {
     loadingText: 'Loading...',
@@ -52,14 +34,5 @@ export const tourCopy: Record<Language, TourCopy> = {
     retry: 'Retry',
     languageToggleText: 'TR',
     languageToggleLabel: 'Switch to Turkish',
-    credit: {
-      prefix: '360° panoramas:',
-      source: 'balsanalgezi.com',
-      separator: '—',
-      archiveLabel: 'Archive:',
-      archiveValue: 'BAL Archive',
-      emre: 'Emre Bozkurt',
-      basar: 'Ali Başar Muslu',
-    },
   },
 };

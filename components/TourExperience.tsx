@@ -16,7 +16,7 @@ function TourBootScreen() {
     >
       <span className="sr-only">{tourCopy.tr.loadingText}</span>
       <span
-        className="h-16 w-16 animate-spin rounded-full border-4 border-[#d09a5e] border-t-transparent"
+        className="h-16 w-16 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"
         aria-hidden="true"
       />
     </div>
