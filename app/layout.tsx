@@ -17,11 +17,7 @@ const lora = Lora({
 export const metadata: Metadata = {
   title: "BAL Arşiv 360",
   description:
-    "Bornova Anadolu Lisesi arşivinden bir fotoğrafı üç farklı görünümle karşılaştıran prototip.",
-  robots: {
-    index: false,
-    follow: false,
-  },
+    "Bornova Anadolu Lisesi'nin tarihî fotoğraf arşivi ve 360° kampüs gezisi.",
 };
 
 export const viewport: Viewport = {

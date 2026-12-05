@@ -44,6 +44,9 @@ next-env.d.ts
 # source archive (large; derivatives are committed instead)
 /resimler/
 
+# local chat exports / ad-hoc zips (not runtime content)
+/*.zip
+
 # local AI model cache
 /.cache/
 

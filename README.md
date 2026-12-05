@@ -1,12 +1,19 @@
 # BAL Arşiv 360
 
-A three-way comparison prototype for the Bornova Anadolu Lisesi archive.
+Bornova Anadolu Lisesi arşivi için iki yüzeyli bir uygulama:
+
+- **`/` — 360° kampüs turu.** `balsanalgezi.com` turunun bu depoya taşınmış hâli: 44 konum, kademeli panorama yükleme, ok gezinmesi, TR/EN arayüz. Arşiv fotoğrafları panoramaların içine, ilgili konumda 3B paneller olarak yerleştirilir. Veri: `content/archive-photos.ts`; kullanım: `docs/arsiv-fotograflari.md`.
+- **`/lab` — üç modlu arşiv laboratuvarı.** Sergi, Portal 360 ve AI 360 karşılaştırması.
+
+Lab modları:
 
 - **Sergi / Exhibit** — the flat photograph, with pan, pinch/wheel zoom, caption, date and credit.
 - **Portal 360** — the photograph as a curved window inside a designed 360° atmosphere. The surroundings are thematic, not archival.
 - **AI 360** — the photograph projected at its true 60° angle into a 2:1 equirectangular canvas; the unseen area generated with a **free** public SDXL inpainting Space (FLUX.1 Fill is an optional paid upgrade). Turning reveals a full 360° scene. The generated surroundings are visibly labelled as an interpretation.
 
 The interface is Turkish and English. The archive spans the **1950s–1980s**, not only the 1970s–80s.
+
+The “noktalama” / point-matching research note is in `docs/noktalama-yontemi.md`.
 
 ## Why AI 360 exists
 
@@ -47,7 +54,8 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000` for the tour and `http://localhost:3000/lab` for the lab.
+Add `?edit=1` to the tour URL in development to copy archive-photo placements.
 
 ## Generate the AI 360 panoramas
 
@@ -123,20 +131,26 @@ pnpm build
 pnpm check
 ```
 
-The page is statically generated. Three.js is lazy-loaded only when Portal 360 or
-AI 360 is selected. Archive images intentionally use native `<img srcSet>` rather
-than the Next.js image optimizer, so the derivatives stay portable.
+Both routes are statically generated. The tour lazy-loads its React Three Fiber
+bundle; the lab lazy-loads Three.js only when Portal 360 or AI 360 is selected.
+Archive images intentionally use native `<img>` rather than the Next.js image
+optimizer, so the derivatives stay portable.
 
 ## Structure
 
 ```text
-app/                     root layout, metadata, page
+app/(tour)/              tour route, metadata, panorama preload
+app/lab/                 lab route
+components/tour/         tour shell, archive overlays, placement helper
+components/panorama/     progressive panorama sphere and zoom
 components/lab/          header, mode tabs, scene rail, caption, viewers
-content/                 scene metadata and generated manifest
+content/                 scene metadata, generated manifest, archive-photo data
+docs/                    archive-photo guide + point-matching research
 hooks/                   device orientation and reduced-motion hooks
-lib/                     scene/i18n/orientation helpers, Three.js helpers
+lib/                     tour/lab data, i18n, Three.js helpers
 scripts/                 image pipeline + AI 360 generation
 public/archive/          shipped derivatives + AI 360 panoramas
+public/panoramas/v2/     four WebP tiers for the 44 tour locations
 ```
 
 ## Important limitations
