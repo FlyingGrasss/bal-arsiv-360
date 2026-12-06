@@ -377,6 +377,11 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
       image.decoding = "async";
       image.src = photo.image;
       void image.decode?.().catch(() => {});
+
+      const thumb = new Image();
+      thumb.decoding = "async";
+      thumb.src = photo.thumb;
+      void thumb.decode?.().catch(() => {});
     }
   }, [locationPhotos]);
 

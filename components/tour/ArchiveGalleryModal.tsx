@@ -51,12 +51,18 @@ export function ArchiveGalleryModal({
 
     // Warm the full-size images so a click opens instantly instead of waiting
     // for a 1–2 MB display.webp to download.
-    const preloads = photos.slice(0, 24).map((photo) => {
+    const preloads = photos.slice(0, 24).flatMap((photo) => {
       const image = new Image();
       image.decoding = "async";
       image.src = photo.image;
       void image.decode?.().catch(() => {});
-      return image;
+
+      const thumb = new Image();
+      thumb.decoding = "async";
+      thumb.src = photo.thumb;
+      void thumb.decode?.().catch(() => {});
+
+      return [image, thumb];
     });
 
     return () => {
@@ -199,6 +205,8 @@ export function ArchiveGalleryModal({
                   <img
                     src={photo.thumb}
                     alt={photo.title}
+                    loading="eager"
+                    decoding="async"
                     className="aspect-[4/3] w-full rounded-sm object-cover shadow-lg transition-transform duration-200 group-hover:scale-[1.015]"
                   />
                   <span className="mt-1.5 block truncate text-xs text-white/85 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] group-hover:text-white">
