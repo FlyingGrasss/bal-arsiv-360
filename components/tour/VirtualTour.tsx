@@ -5,9 +5,9 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { Images, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
-import { archivePhotos, type ArchivePhoto } from '@/content/archive-photos';
+import { archiveCatalog, defaultAssignments } from '@/lib/archive-catalog';
 import { preloadPanoramaImage } from '@/lib/panorama-preload';
 import { markHotspotInteraction } from '@/lib/panorama-interaction';
 import {
@@ -22,11 +22,9 @@ import Panorama from '@/components/panorama/Panorama';
 import PanoramaZoom from '@/components/panorama/PanoramaZoom';
 import { useProgressivePanorama } from '@/components/panorama/useProgressivePanorama';
 import { ArchiveControls } from '@/components/tour/ArchiveControls';
-import { ArchivePhotoLayer } from '@/components/tour/ArchivePhotoLayer';
-import { ArchivePhotoModal } from '@/components/tour/ArchivePhotoModal';
+import { ArchiveGalleryModal } from '@/components/tour/ArchiveGalleryModal';
 
 const DEFAULT_PANORAMA_ROTATION: [number, number, number] = [0, 0, 0];
-const DEFAULT_LOOK_TARGET: [number, number, number] = [0, 0, 0];
 
 // --- Inline SVG Contents ---
 const INFO_SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`;
@@ -313,7 +311,7 @@ function Sidebar({ locations, currentLocation, setCurrentLocation, isOpen, onClo
             </svg>
           </button>
         </div>
-        <nav className="p-4 bg-gray-200 space-y-2 overflow-y-auto max-h-[calc(100%-11rem)]">
+        <nav className="p-4 bg-gray-200 space-y-2 overflow-y-auto max-h-[calc(100%-8rem)]">
           {displayedLocations.map((location) => (
             <button
               key={location.originalIndex}
@@ -328,14 +326,6 @@ function Sidebar({ locations, currentLocation, setCurrentLocation, isOpen, onClo
             </button>
           ))}
         </nav>
-        <div className="border-t border-gray-200 p-4">
-          <a
-            href="/noktalama"
-            className="text-xs font-medium text-gray-600 underline decoration-gray-300 underline-offset-4 hover:text-gray-900"
-          >
-            Noktalama aracı
-          </a>
-        </div>
       </div>
     </>
   );
@@ -356,13 +346,9 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
   const [iconTextures, setIconTextures] = useState<HotspotIconTextures>(EMPTY_ICON_TEXTURES);
   const [isZoomedIn, setIsZoomedIn] = useState(false);
   const [isPinching, setIsPinching] = useState(false);
-  const [archiveVisible, setArchiveVisible] = useState(true);
-  const [activePhoto, setActivePhoto] = useState<ArchivePhoto | null>(null);
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false);
 
   const t = tourCopy[language];
-  const archiveLabel = language === 'tr' ? 'Arşiv' : 'Archive';
-  const archiveLinkLabel =
-    language === 'tr' ? 'Arşiv galerisini aç' : 'Open archive gallery';
   const activeLocation = locations[currentLocation];
   const { texture, textureId, isLoading, error, retry } = useProgressivePanorama(
     activeLocation.panoramaId,
@@ -378,16 +364,9 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
     return locations.find(location => location.panoramaId === textureId) ?? null;
   }, [textureId]);
 
-  const displayedLocationIndex = useMemo(
-    () => locations.findIndex(location => location.panoramaId === displayedLocation?.panoramaId),
-    [displayedLocation],
-  );
-
   const locationPhotos = useMemo(
-    () => displayedLocationIndex >= 0
-      ? archivePhotos.filter(photo => photo.location === displayedLocationIndex && !photo.hidden)
-      : [],
-    [displayedLocationIndex],
+    () => archiveCatalog.filter(entry => defaultAssignments[entry.id] === currentLocation),
+    [currentLocation],
   );
 
   const orbitControlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -471,20 +450,12 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
   }, []);
 
   useEffect(() => {
-    const controls = orbitControlsRef.current;
-    if (!controls || !displayedLocation) {
+    if (!displayedLocation?.initialCameraTarget || !orbitControlsRef.current) {
       return;
     }
 
-    const target = displayedLocation.initialCameraTarget ?? DEFAULT_LOOK_TARGET;
-    const targetVector = new THREE.Vector3(...target);
-    const direction = targetVector.clone().sub(new THREE.Vector3(0, 0, 0.1)).normalize();
-    const offset = direction.clone().negate();
-
-    controls.target.copy(targetVector);
-    controls.setAzimuthalAngle(Math.atan2(offset.x, offset.z));
-    controls.setPolarAngle(Math.acos(Math.min(1, Math.max(-1, offset.y))));
-    controls.update();
+    orbitControlsRef.current.target.set(...displayedLocation.initialCameraTarget);
+    orbitControlsRef.current.update();
   }, [displayedLocation]);
 
   useEffect(() => {
@@ -567,10 +538,6 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
               onHotspotClick={handleHotspotClick}
             />
           ))}
-
-          {archiveVisible && locationPhotos.length > 0 && (
-            <ArchivePhotoLayer photos={locationPhotos} onSelect={setActivePhoto} />
-          )}
 
           <OrbitControls
             ref={orbitControlsRef}
@@ -663,10 +630,9 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
       {/* Tour chrome: archive toggle + language toggle + hamburger menu */}
       <div className="absolute top-4 right-4 z-40 flex items-center gap-2">
         <ArchiveControls
-          visible={archiveVisible}
           count={locationPhotos.length}
           language={language}
-          onToggle={() => setArchiveVisible(previous => !previous)}
+          onOpen={() => setIsGalleryOpen(true)}
         />
         <button
           type="button"
@@ -689,12 +655,12 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
         </button>
       </div>
 
-      {activePhoto && (
-        <ArchivePhotoModal
-          photo={activePhoto}
-          locationName={locations[activePhoto.location]?.name[language] ?? ''}
+      {isGalleryOpen && (
+        <ArchiveGalleryModal
+          photos={locationPhotos}
+          locationName={activeLocation.name[language]}
           language={language}
-          onClose={() => setActivePhoto(null)}
+          onClose={() => setIsGalleryOpen(false)}
         />
       )}
 
@@ -706,15 +672,6 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
         onClose={closeSidebar}
         locale={language}
       />
-
-      <a
-        href="/arsiv"
-        aria-label={archiveLinkLabel}
-        className="fixed bottom-4 right-4 z-30 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-2 text-sm font-semibold text-gray-800 shadow-md backdrop-blur-sm transition-colors hover:bg-white"
-      >
-        <Images className="h-4 w-4" aria-hidden="true" />
-        <span>{archiveLabel}</span>
-      </a>
 
     </div>
   );

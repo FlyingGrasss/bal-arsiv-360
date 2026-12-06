@@ -4,6 +4,11 @@
 Hazırlayan: proje ekibi · Tarih: 6 Aralık 2026 · Durum: uygulama notu + ek araştırma taslağı
 
 > **Kısa cevap:** Bu projede “noktalama tekniği” bir **nokta yoğunluk haritasıdır** (dot-density map). Her nokta bir arşiv fotoğrafını temsil eder; noktaların okul konumlarına dağılımı, hangi yerlerde daha çok eski fotoğraf olduğunu gösterir.
+>
+> **Uygulama notu (6 Aralık 2026):** `/arsiv` nokta grafiği ve `/noktalama` dört
+> köşe aracı kullanıcı isteğiyle uygulamadan kaldırıldı. Güncel uygulamada
+> katalog, `/etiketle` atölyesi ve tur içindeki konum galerisi vardır. Bu belge
+> araştırma/hesap notu olarak kalır.
 
 ## Düzeltme / doğru yorum
 
