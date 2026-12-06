@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { X } from 'lucide-react';
+import { Images, X } from 'lucide-react';
 
 import { archivePhotos, type ArchivePhoto } from '@/content/archive-photos';
 import { preloadPanoramaImage } from '@/lib/panorama-preload';
@@ -24,7 +24,6 @@ import { useProgressivePanorama } from '@/components/panorama/useProgressivePano
 import { ArchiveControls } from '@/components/tour/ArchiveControls';
 import { ArchivePhotoLayer } from '@/components/tour/ArchivePhotoLayer';
 import { ArchivePhotoModal } from '@/components/tour/ArchivePhotoModal';
-import { ArchivePhotoStrip } from '@/components/tour/ArchivePhotoStrip';
 
 const DEFAULT_PANORAMA_ROTATION: [number, number, number] = [0, 0, 0];
 const DEFAULT_LOOK_TARGET: [number, number, number] = [0, 0, 0];
@@ -361,6 +360,9 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
   const [activePhoto, setActivePhoto] = useState<ArchivePhoto | null>(null);
 
   const t = tourCopy[language];
+  const archiveLabel = language === 'tr' ? 'Arşiv' : 'Archive';
+  const archiveLinkLabel =
+    language === 'tr' ? 'Arşiv galerisini aç' : 'Open archive gallery';
   const activeLocation = locations[currentLocation];
   const { texture, textureId, isLoading, error, retry } = useProgressivePanorama(
     activeLocation.panoramaId,
@@ -687,14 +689,6 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
         </button>
       </div>
 
-      {archiveVisible && (
-        <ArchivePhotoStrip
-          photos={locationPhotos}
-          language={language}
-          onSelect={setActivePhoto}
-        />
-      )}
-
       {activePhoto && (
         <ArchivePhotoModal
           photo={activePhoto}
@@ -712,6 +706,15 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
         onClose={closeSidebar}
         locale={language}
       />
+
+      <a
+        href="/arsiv"
+        aria-label={archiveLinkLabel}
+        className="fixed bottom-4 right-4 z-30 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-2 text-sm font-semibold text-gray-800 shadow-md backdrop-blur-sm transition-colors hover:bg-white"
+      >
+        <Images className="h-4 w-4" aria-hidden="true" />
+        <span>{archiveLabel}</span>
+      </a>
 
     </div>
   );

@@ -1,10 +1,12 @@
 # BAL Arşiv 360
 
-Bornova Anadolu Lisesi arşivi için iki yüzeyli bir uygulama:
+Bornova Anadolu Lisesi arşivi için dört yüzeyli bir uygulama:
 
 - **`/` — 360° kampüs turu.** `balsanalgezi.com` turunun bu depoya taşınmış hâli: 44 konum, kademeli panorama yükleme, ok gezinmesi, TR/EN arayüz. Arşiv fotoğrafları panoramaların içine, ilgili konumda 3B paneller olarak yerleştirilir. Veri: `content/archive-photos.ts`; kullanım: `docs/arsiv-fotograflari.md`.
+- **`/arsiv` — public arşiv merkezi.** 90 fotoğraflık küçük resim galerisi ve konum bazlı nokta yoğunluk grafiği. Her nokta bir arşiv fotoğrafıdır; noktaya tıklamak fotoğrafı açar.
+- **`/etiketle` — yerel etiketleme atölyesi.** 90 fotoğrafı tur konumlarına atar; Space atar ve ilerler, S atlar, ←/→ gezinir. Atamalar `content/photo-locations.json` dosyasına yazılır.
 - **`/lab` — üç modlu arşiv laboratuvarı.** Sergi, Portal 360 ve AI 360 karşılaştırması.
-- **`/noktalama` — iç hizalama aracı.** Arşiv fotoğrafının dört köşesini panoramada işaretleyip `stitched` verisini üretir.
+- **`/noktalama` — iç hizalama aracı.** Arşiv fotoğrafının dört köşesini panoramada işaretleyip `stitched` verisini üretir; nokta yoğunluk haritasından ayrı bir dikiş deneyidir.
 
 Lab modları:
 
@@ -14,7 +16,7 @@ Lab modları:
 
 The interface is Turkish and English. The archive spans the **1950s–1980s**, not only the 1970s–80s.
 
-The “noktalama” / point-matching research note is in `docs/noktalama-yontemi.md`.
+`docs/noktalama-yontemi.md`, nokta yoğunluk haritasını (her nokta bir arşiv fotoğrafı) anlatır; ayrı nokta işaretleme ve AI eşleştirme araştırmasını ek olarak tutar.
 
 ## Why AI 360 exists
 
@@ -55,8 +57,31 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3000` for the tour, `/lab` for the lab and `/noktalama` for
-the alignment tool.
+Open `http://localhost:3000` for the tour, `/arsiv` for the archive gallery and
+dot-density chart, `/etiketle` for the tagging workbench, `/lab` for the lab and
+`/noktalama` for the alignment tool.
+
+## Archive catalog
+
+`resimler/` 90 kaynak görsel (ve bir PDF) içerir. Tam kataloğu üretmek için:
+
+```bash
+node scripts/build-catalog.mjs
+```
+
+`pnpm catalog:build` komutu
+`public/archive-all/<id>/{display,preview,thumb}.webp` dosyalarını ve 90 kayıtlı
+(`f001`–`f090`) `content/archive-catalog.json` dosyasını yazar. Başlıklar,
+`content/scenes.json` içinde eşleşen `sourceFile` varsa oradan, yoksa dosya
+adından alınır; `kind` değeri `photo`, `logo`, `panel` veya `scan` olur.
+
+Fotoğrafları `/etiketle` ile etiketleyin: bir tur konumu seçin, **Space** ile
+atayıp ilerleyin, **S** ile atlayın, **←/→** ile gezinin. Geliştirme API'si
+`app/api/archive-assignments/route.ts`, manuel atamaları
+`content/photo-locations.json` dosyasına yazar. Atamalar JSON olarak dışa ve içe
+aktarılabilir. `/arsiv`, iki dosyayı 90 fotoğraflık galeriye ve fotoğraf sayısına
+göre sıralanmış nokta yoğunluk grafiğine dönüştürür. Turun sağ alt köşesindeki
+**Arşiv** düğmesi bu sayfaya bağlanır.
 
 ## Generate the AI 360 panoramas
 
@@ -110,7 +135,11 @@ The sphere is rotated so the centre of the equirectangular image is the initial
 - `resimler/` — original archive files, 90 images + 1 PDF. Gitignored; not shipped.
 - `content/scenes.json` — curated scene list, TR/EN titles, captions, dates, credits.
 - `content/scenes.generated.json` — dimensions, WebP derivatives, AI 360 paths.
+- `content/archive-catalog.json` — generated 90-image catalog (`f001`–`f090`).
+- `content/photo-locations.json` — manual photo-to-location assignments used by `/arsiv`.
 - `public/archive/<scene>/` — display/preview/thumbnail WebP and `ai360.webp`.
+- `public/archive-all/<id>/` — catalog display/preview/thumbnail WebP for all 90 images.
+- `scripts/build-catalog.mjs` — catalog derivatives with sharp; writes the 90-entry JSON.
 - `scripts/build-images.mjs` — display derivatives with sharp; preserves AI 360 fields.
 - `scripts/ai360.py` — projection, masking, FLUX Fill call, compositing, seam blend.
 - `docs/ai360-previews/` — projection and final QA sheets; not used by the app.
@@ -132,27 +161,32 @@ pnpm build
 pnpm check
 ```
 
-Both routes are statically generated. The tour lazy-loads its React Three Fiber
-bundle; the lab lazy-loads Three.js only when Portal 360 or AI 360 is selected.
-Archive images intentionally use native `<img>` rather than the Next.js image
-optimizer, so the derivatives stay portable.
+The public pages are statically generated; `/etiketle` is a local workbench
+backed by the development assignment API. The tour lazy-loads its React Three
+Fiber bundle; the lab lazy-loads Three.js only when Portal 360 or AI 360 is
+selected. Archive images intentionally use native `<img>` rather than the
+Next.js image optimizer, so the derivatives stay portable.
 
 ## Structure
 
 ```text
 app/(tour)/              tour route, metadata, panorama preload
+app/arsiv/               public archive hub: gallery + dot-density chart
+app/etiketle/            photo-to-location tagging workbench
+app/api/archive-assignments/  development assignment API
 app/lab/                 lab route
 app/noktalama/           four-corner alignment tool
 components/tour/         tour shell, stitched archive overlays
 components/noktalama/    alignment editor and viewer
 components/panorama/     progressive panorama sphere and zoom
 components/lab/          header, mode tabs, scene rail, caption, viewers
-content/                 scene metadata, generated manifest, archive-photo data
-docs/                    archive-photo guide + point-matching research
+content/                 scene metadata, 90-image catalog, assignments
+docs/                    archive guide + dot-density and alignment notes
 hooks/                   device orientation and reduced-motion hooks
-lib/                     tour/lab data, i18n, Three.js helpers
-scripts/                 image pipeline + AI 360 generation
+lib/                     tour/lab data, catalog loader, i18n, Three.js helpers
+scripts/                 catalog + image pipeline + AI 360 generation
 public/archive/          shipped derivatives + AI 360 panoramas
+public/archive-all/      catalog derivatives for all 90 images
 public/panoramas/v2/     four WebP tiers for the 44 tour locations
 ```
 
@@ -165,6 +199,8 @@ public/panoramas/v2/     four WebP tiers for the 44 tour locations
 - Publication needs institutional permission, image rights, and personal-privacy
   review. Do not publish identifiable students without consent.
 - The 2018 photographs of display panels were not used as main scenes.
+- `/arsiv` dot density counts manual photo-to-location assignments. It is not AI
+  matching; unassigned or skipped photos stay in the gallery but not the chart.
 - The phone-motion preview needs HTTPS (localhost is fine for desktop testing;
   deploy or use an HTTPS tunnel for a real phone).
 
