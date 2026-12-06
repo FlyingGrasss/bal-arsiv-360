@@ -112,12 +112,12 @@ export function ArchiveGalleryModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="archive-gallery-title"
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-transparent p-3 sm:p-5"
+      className="fixed inset-0 z-[60] flex items-center justify-center overflow-x-hidden bg-transparent p-3 sm:p-5"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="flex h-[94dvh] w-full max-w-[1700px] flex-col text-paper">
+      <div className="flex h-[94dvh] w-full max-w-[1700px] flex-col overflow-x-hidden text-paper">
         <header className="flex items-start gap-3 px-1 pb-3 sm:px-2">
           <div className="min-w-0 flex-1 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/85 [text-shadow:0_1px_3px_rgba(0,0,0,1)]">
@@ -158,7 +158,7 @@ export function ArchiveGalleryModal({
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
           {active ? (
             <div className="relative flex h-full min-h-[55dvh] items-center justify-center">
               <button
@@ -207,7 +207,7 @@ export function ArchiveGalleryModal({
                     alt={photo.title}
                     loading="eager"
                     decoding="async"
-                    className="aspect-[4/3] w-full rounded-sm object-cover shadow-lg transition-transform duration-200 group-hover:scale-[1.015]"
+                    className="aspect-[4/3] w-full rounded-sm object-cover shadow-lg transition-opacity duration-200 group-hover:opacity-90"
                   />
                   <span className="mt-1.5 block truncate text-xs text-white/85 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] group-hover:text-white">
                     {photo.title}
