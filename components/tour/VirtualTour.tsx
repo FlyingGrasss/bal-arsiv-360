@@ -369,6 +369,17 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
     [currentLocation],
   );
 
+  useEffect(() => {
+    // Warm the full-size archive images for this location so the gallery opens
+    // without a several-second download when a thumbnail is clicked.
+    for (const photo of locationPhotos.slice(0, 12)) {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = photo.image;
+      void image.decode?.().catch(() => {});
+    }
+  }, [locationPhotos]);
+
   const orbitControlsRef = useRef<OrbitControlsImpl | null>(null);
   const iconTexturesRef = useRef<THREE.Texture[]>([]);
 
@@ -627,12 +638,19 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
         </div>
       )}
 
-      {/* Tour chrome: archive toggle + language toggle + hamburger menu */}
-      <div className="absolute top-4 right-4 z-40 flex items-center gap-2">
+      {/* Tour chrome: archive gallery + language toggle + hamburger menu */}
+      <div
+        className={`absolute top-4 right-4 z-40 flex items-center gap-2 ${
+          isGalleryOpen ? 'invisible' : ''
+        }`}
+      >
         <ArchiveControls
           count={locationPhotos.length}
           language={language}
-          onOpen={() => setIsGalleryOpen(true)}
+          onOpen={() => {
+            setIsSidebarOpen(false);
+            setIsGalleryOpen(true);
+          }}
         />
         <button
           type="button"
