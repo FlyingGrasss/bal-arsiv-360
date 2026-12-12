@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit",
     "assets:build": "node scripts/build-images.mjs",
     "catalog:build": "node scripts/build-catalog.mjs",
+    "align:photos": "python scripts/align_photos.py",
+    "coverage:report": "python scripts/coverage_report.py",
     "ai360:preview": "python scripts/ai360.py --skip-generate",
     "ai360:build": "python scripts/ai360.py",
     "check": "pnpm typecheck && pnpm lint && pnpm build"

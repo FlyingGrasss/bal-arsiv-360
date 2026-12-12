@@ -92,3 +92,11 @@ büyük görüntüyü açar; `Esc` veya kapat düğmesi pencereyi kapatır.
 - Arşivde korunmuş fotoğraflar eşit dağılmaz; galeri bir “dönem yoğunluğu”
   iddiası taşımaz.
 - Yayın için kurum izni, görsel hakları ve kişisel veri incelemesi gerekir.
+
+## 6. Açı işaretleme ve kapsama
+
+- `/etiketle` sayfasında panoramayı fotoğrafın yönüne çevirip **A** ile açıyı kaydedin.
+- Kayıtlar `content/photo-angles.json` dosyasındadır.
+- `pnpm coverage:report` konum/açısal kapsamayı `docs/kapsama.md` dosyasına yazar.
+- `pnpm align:photos` deneysel SIFT otomatik hizalamayı dener; mevcut arşivde güvenilir değildir.
+- Ayrıntılar: `docs/aci-ve-kapsama.md`.

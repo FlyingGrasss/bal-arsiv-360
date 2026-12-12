@@ -1,0 +1,270 @@
+{
+  "generatedAt": "2026-12-12T17:37:45",
+  "method": "SIFT + ratio test + RANSAC homography; preview yaw sweep, mid refine",
+  "photos": {
+    "f010": {
+      "location": 1,
+      "locationName": "2",
+      "panoramaId": 2,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f011": {
+      "location": 15,
+      "locationName": "A Blok Öğretmen Girişi",
+      "panoramaId": 17,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f012": {
+      "location": 43,
+      "locationName": "Konferans Salonu",
+      "panoramaId": 45,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f013": {
+      "location": 42,
+      "locationName": "Tören Alanı",
+      "panoramaId": 44,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f017": {
+      "location": 43,
+      "locationName": "Konferans Salonu",
+      "panoramaId": 45,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f018": {
+      "location": 40,
+      "locationName": "Spor Sahası",
+      "panoramaId": 42,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f019": {
+      "location": 15,
+      "locationName": "A Blok Öğretmen Girişi",
+      "panoramaId": 17,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f020": {
+      "location": 43,
+      "locationName": "Konferans Salonu",
+      "panoramaId": 45,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f021": {
+      "location": 40,
+      "locationName": "Spor Sahası",
+      "panoramaId": 42,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f028": {
+      "location": 17,
+      "locationName": "Örnek Sınıf",
+      "panoramaId": 19,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f036": {
+      "location": 43,
+      "locationName": "Konferans Salonu",
+      "panoramaId": 45,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f063": {
+      "location": 42,
+      "locationName": "Tören Alanı",
+      "panoramaId": 44,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f064": {
+      "location": 28,
+      "locationName": "Koru (A Blok Arkası)",
+      "panoramaId": 30,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f066": {
+      "location": 20,
+      "locationName": "Koru (C Blok Yanı)",
+      "panoramaId": 22,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f067": {
+      "location": 0,
+      "locationName": "Giriş",
+      "panoramaId": 1,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f068": {
+      "location": 0,
+      "locationName": "Giriş",
+      "panoramaId": 1,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f069": {
+      "location": 5,
+      "locationName": "B Blok Önü",
+      "panoramaId": 6,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f070": {
+      "location": 39,
+      "locationName": "A Blok Önü",
+      "panoramaId": 41,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f071": {
+      "location": 27,
+      "locationName": "Koru (Arka Giriş)",
+      "panoramaId": 29,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f072": {
+      "location": 27,
+      "locationName": "Koru (Arka Giriş)",
+      "panoramaId": 29,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f073": {
+      "location": 33,
+      "locationName": "G Blok Arkası",
+      "panoramaId": 35,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f074": {
+      "location": 0,
+      "locationName": "Giriş",
+      "panoramaId": 1,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f076": {
+      "location": 33,
+      "locationName": "G Blok Arkası",
+      "panoramaId": 35,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f077": {
+      "location": 27,
+      "locationName": "Koru (Arka Giriş)",
+      "panoramaId": 29,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f078": {
+      "location": 0,
+      "locationName": "Giriş",
+      "panoramaId": 1,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f079": {
+      "location": 29,
+      "locationName": "Kantin Yanı",
+      "panoramaId": 31,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f082": {
+      "location": 24,
+      "locationName": "BALEV Yanı",
+      "panoramaId": 26,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f083": {
+      "location": 10,
+      "locationName": "Dörtyol",
+      "panoramaId": 11,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f084": {
+      "location": 22,
+      "locationName": "BALEV Merdiven Önü",
+      "panoramaId": 24,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f085": {
+      "location": 28,
+      "locationName": "Koru (A Blok Arkası)",
+      "panoramaId": 30,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f086": {
+      "location": 39,
+      "locationName": "A Blok Önü",
+      "panoramaId": 41,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f089": {
+      "location": 28,
+      "locationName": "Koru (A Blok Arkası)",
+      "panoramaId": 30,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    },
+    "f090": {
+      "location": 42,
+      "locationName": "Tören Alanı",
+      "panoramaId": 44,
+      "confidence": "low",
+      "needsManual": true,
+      "reason": "no feature match"
+    }
+  }
+}

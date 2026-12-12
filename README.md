@@ -78,6 +78,15 @@ docs/                    arşiv notları
 
 ## Notlar
 
-- Fotoğraf–konum eşleşmesi manueldir; otomatik eşleştirme veya coğrafi konum yoktur.
+- Fotoğraf–konum eşleşmesi manueldir; `pnpm align:photos` deneysel bir otomatik aday üretir, mevcut arşivde güvenilir değildir.
 - Dört köşe 3B dikiş deneyi uygulamadan kaldırıldı; yalnızca normal galeri vardır.
 - Yayın için kurum izni, görsel hakları ve kişisel veri incelemesi gerekir.
+
+## Açı ve kapsama
+
+- `/etiketle` içinde panoramayı fotoğrafın yönüne çevirip **A** ile yaw/pitch/span kaydedin.
+- `content/photo-angles.json` — manuel açı kayıtları.
+- `pnpm coverage:report` — konum ve açısal kapsama; çıktı `docs/kapsama.md`.
+- `pnpm align:photos` — deneysel SIFT otomatik hizalama; çıktı `docs/hizalama-sonuclari.md`.
+  Mevcut arşivde otomatik sonuçlar güvenilir değil; ground truth manuel kayıttır.
+- Ayrıntılar: `docs/aci-ve-kapsama.md`.

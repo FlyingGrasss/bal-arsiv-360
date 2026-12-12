@@ -10,7 +10,10 @@ import {
   type ChangeEvent,
 } from "react";
 
-import { NoktalamaViewer } from "@/components/noktalama/NoktalamaViewer";
+import {
+  NoktalamaViewer,
+  type ViewDirection,
+} from "@/components/noktalama/NoktalamaViewer";
 import { useProgressivePanorama } from "@/components/panorama/useProgressivePanorama";
 import type { ArchivePhoto } from "@/content/archive-photos";
 import {
@@ -20,9 +23,11 @@ import {
   type ArchiveAssignment,
   type ArchiveAssignments,
 } from "@/lib/archive-catalog";
+import { defaultPhotoAngles, type PhotoAngles } from "@/lib/photo-angles";
 import { locations } from "@/lib/tour-data";
 
 const STORAGE_KEY = "bal-archive-assignments:v1";
+const ANGLES_STORAGE_KEY = "bal-photo-angles:v1";
 const CAN_WRITE_DEV_FILE = process.env.NODE_ENV === "development";
 const SAVE_DELAY_MS = 500;
 const TOTAL = archiveCatalog.length;
@@ -59,6 +64,38 @@ function parseAssignments(value: unknown): ArchiveAssignments | null {
       return null;
     }
     entries.push([key, assignment]);
+  }
+
+  return Object.fromEntries(entries);
+}
+
+function parseAngles(value: unknown): PhotoAngles | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return null;
+  }
+
+  const entries: [string, PhotoAngles[string]][] = [];
+  for (const [key, angle] of Object.entries(value)) {
+    if (typeof angle !== "object" || angle === null) return null;
+    const record = angle as Record<string, unknown>;
+    if (
+      !Number.isInteger(record.location) ||
+      (record.location as number) < 0 ||
+      (record.location as number) >= locations.length ||
+      typeof record.yaw !== "number" ||
+      record.yaw < 0 ||
+      record.yaw > 360 ||
+      typeof record.pitch !== "number" ||
+      record.pitch < -90 ||
+      record.pitch > 90 ||
+      typeof record.span !== "number" ||
+      record.span < 10 ||
+      record.span > 180 ||
+      (record.source !== "manual" && record.source !== "auto")
+    ) {
+      return null;
+    }
+    entries.push([key, angle as PhotoAngles[string]]);
   }
 
   return Object.fromEntries(entries);
@@ -122,6 +159,17 @@ export function TaggingWorkbench() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const dirtyRef = useRef(false);
 
+  const [angles, setAngles] = useState<PhotoAngles>(() => ({
+    ...defaultPhotoAngles,
+  }));
+  const anglesRef = useRef<PhotoAngles>({ ...defaultPhotoAngles });
+  const [anglesHydrated, setAnglesHydrated] = useState(false);
+  const [angleSaveState, setAngleSaveState] = useState<SaveState>("loading");
+  const angleDirtyRef = useRef(false);
+  const [view, setView] = useState({ yaw: 0, pitch: 0 });
+  const [span, setSpan] = useState(60);
+  const viewRef = useRef<ViewDirection | null>(null);
+
   const currentEntry = archiveCatalog[currentIndex] ?? archiveCatalog[0];
   const currentId = currentEntry.id;
   const currentAssignment = assignments[currentId];
@@ -184,6 +232,11 @@ export function TaggingWorkbench() {
         assignment < locations.length
       ) {
         setLocationIndex(assignment);
+      }
+
+      const angle = anglesRef.current[archiveCatalog[nextIndex].id];
+      if (angle) {
+        setSpan(angle.span);
       }
     },
     [],
@@ -263,6 +316,65 @@ export function TaggingWorkbench() {
   }, [selectEntry]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 4000);
+    let cancelled = false;
+
+    const load = async () => {
+      let loaded: PhotoAngles | null = null;
+      let fromServer = false;
+
+      if (CAN_WRITE_DEV_FILE) {
+        try {
+          const response = await fetch("/api/photo-angles", {
+            cache: "no-store",
+            signal: controller.signal,
+          });
+          if (response.ok) {
+            const parsed = parseAngles(await response.json().catch(() => null));
+            if (parsed) {
+              loaded = parsed;
+              fromServer = true;
+            }
+          }
+        } catch {
+          // Fall back to local storage below.
+        }
+      }
+
+      window.clearTimeout(timeout);
+
+      if (!loaded) {
+        try {
+          const raw = window.localStorage.getItem(ANGLES_STORAGE_KEY);
+          if (raw) {
+            const parsed = parseAngles(JSON.parse(raw));
+            if (parsed) loaded = parsed;
+          }
+        } catch {
+          // Ignore a corrupt local record.
+        }
+      }
+
+      if (cancelled) return;
+
+      const resolved = loaded ?? { ...defaultPhotoAngles };
+      anglesRef.current = resolved;
+      setAngles(resolved);
+      setAnglesHydrated(true);
+      setAngleSaveState(fromServer ? "saved" : "local");
+    };
+
+    void load();
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, []);
+
+  useEffect(() => {
     if (!hydrated) {
       return;
     }
@@ -314,6 +426,43 @@ export function TaggingWorkbench() {
   }, [assignments, hydrated]);
 
   useEffect(() => {
+    if (!anglesHydrated) return;
+
+    try {
+      window.localStorage.setItem(ANGLES_STORAGE_KEY, JSON.stringify(angles));
+    } catch {
+      // Local storage may be disabled; the badge still reports the state.
+    }
+
+    if (!angleDirtyRef.current) return;
+    if (!CAN_WRITE_DEV_FILE) return;
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const response = await fetch("/api/photo-angles", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(angles),
+            signal: controller.signal,
+          });
+          if (controller.signal.aborted) return;
+          setAngleSaveState(response.ok ? "saved" : "local");
+        } catch {
+          if (controller.signal.aborted) return;
+          setAngleSaveState("local");
+        }
+      })();
+    }, SAVE_DELAY_MS);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [angles, anglesHydrated]);
+
+  useEffect(() => {
     activeThumbRef.current?.scrollIntoView({
       block: "nearest",
       inline: "center",
@@ -361,6 +510,33 @@ export function TaggingWorkbench() {
     }
   }, [hydrated, currentId, currentIndex, commitAssignments, selectEntry]);
 
+  const commitAngles = useCallback((next: PhotoAngles) => {
+    angleDirtyRef.current = true;
+    anglesRef.current = next;
+    setAngles(next);
+    setAngleSaveState(CAN_WRITE_DEV_FILE ? "saving" : "local");
+  }, []);
+
+  const saveCurrentAngle = useCallback(() => {
+    const latest = viewRef.current;
+    if (!latest) return;
+
+    commitAngles({
+      ...anglesRef.current,
+      [currentId]: {
+        location: locationIndex,
+        yaw: Number(latest.yaw.toFixed(1)),
+        pitch: Number(latest.pitch.toFixed(1)),
+        span,
+        source: "manual",
+      },
+    });
+  }, [commitAngles, currentId, locationIndex, span]);
+
+  const adjustSpan = useCallback((delta: number) => {
+    setSpan((current) => Math.max(20, Math.min(120, current + delta)));
+  }, []);
+
   const moveCurrent = useCallback(
     (delta: number) => {
       selectEntry(currentIndex + delta);
@@ -377,6 +553,21 @@ export function TaggingWorkbench() {
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = "photo-locations.json";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, []);
+
+  const exportAngles = useCallback(() => {
+    const blob = new Blob(
+      [`${JSON.stringify(anglesRef.current, null, 2)}\n`],
+      { type: "application/json" },
+    );
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "photo-angles.json";
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -469,6 +660,18 @@ export function TaggingWorkbench() {
         return;
       }
 
+      if (event.key.toLowerCase() === "a") {
+        event.preventDefault();
+        if (!event.repeat) saveCurrentAngle();
+        return;
+      }
+
+      if (event.key === "[" || event.key === "]") {
+        event.preventDefault();
+        if (!event.repeat) adjustSpan(event.key === "[" ? -5 : 5);
+        return;
+      }
+
       if (event.key === "ArrowRight") {
         event.preventDefault();
         moveCurrent(1);
@@ -483,7 +686,7 @@ export function TaggingWorkbench() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [assignCurrent, moveCurrent, skipCurrent]);
+  }, [adjustSpan, assignCurrent, moveCurrent, saveCurrentAngle, skipCurrent]);
 
   const saveTone =
     saveState === "local"
@@ -761,6 +964,86 @@ export function TaggingWorkbench() {
           </section>
 
           <section className="rounded-xl border border-line bg-ink-soft p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
+                Açı işaretleme
+              </p>
+              <span className="text-[10px] text-muted">
+                {SAVE_LABELS[angleSaveState]}
+              </span>
+            </div>
+            <p className="mt-1 text-[10px] leading-relaxed text-muted">
+              Panoramayı fotoğrafın çekildiği yöne çevir, açıyı kaydet. Açı,
+              tur sahnesindeki yatay yöndür.
+            </p>
+            <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[11px]">
+              <div>
+                <p className="text-muted">Yaw</p>
+                <p className="font-medium tabular-nums text-paper">
+                  {Math.round(view.yaw)}°
+                </p>
+              </div>
+              <div>
+                <p className="text-muted">Pitch</p>
+                <p className="font-medium tabular-nums text-paper">
+                  {Math.round(view.pitch)}°
+                </p>
+              </div>
+              <div>
+                <p className="text-muted">Açıklık</p>
+                <p className="font-medium tabular-nums text-paper">{span}°</p>
+              </div>
+            </div>
+            <div className="mt-2 grid grid-cols-[auto_auto_1fr] gap-1.5">
+              <button
+                type="button"
+                onClick={() => adjustSpan(-5)}
+                className="h-8 rounded-md border border-line bg-ink px-2 text-xs text-paper-dim hover:border-line-strong hover:text-paper"
+                aria-label="Açıklığı 5 derece azalt"
+              >
+                −5°
+              </button>
+              <button
+                type="button"
+                onClick={() => adjustSpan(5)}
+                className="h-8 rounded-md border border-line bg-ink px-2 text-xs text-paper-dim hover:border-line-strong hover:text-paper"
+                aria-label="Açıklığı 5 derece artır"
+              >
+                +5°
+              </button>
+              <button
+                type="button"
+                onClick={saveCurrentAngle}
+                disabled={!anglesHydrated}
+                className="flex h-8 items-center justify-between gap-2 rounded-md bg-accent px-2.5 text-xs font-medium text-ink transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <span>Açıyı kaydet</span>
+                <kbd className="rounded border border-ink/30 bg-ink/15 px-1.5 py-0.5 font-mono text-[10px] leading-none">
+                  A
+                </kbd>
+              </button>
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              {angles[currentId] ? (
+                <p className="text-[10px] text-accent-strong">
+                  Kayıtlı: {angles[currentId].yaw}° · {angles[currentId].span}°
+                </p>
+              ) : (
+                <p className="text-[10px] text-muted">
+                  Bu fotoğraf için henüz açı kaydedilmedi.
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={exportAngles}
+                className="shrink-0 text-[10px] text-paper-dim underline decoration-line-strong underline-offset-4 hover:text-paper"
+              >
+                Açıları indir
+              </button>
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-line bg-ink-soft p-3">
             <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
               Kısayollar
             </p>
@@ -778,6 +1061,15 @@ export function TaggingWorkbench() {
                 <kbd className={KBD_CLASS}>→</kbd>
               </dt>
               <dd>Katalogda gezin</dd>
+              <dt>
+                <kbd className={KBD_CLASS}>A</kbd>
+              </dt>
+              <dd>Seçili yönü açı olarak kaydet</dd>
+              <dt className="whitespace-nowrap">
+                <kbd className={KBD_CLASS}>[</kbd>{" "}
+                <kbd className={KBD_CLASS}>]</kbd>
+              </dt>
+              <dd>Açıklığı 5° değiştir</dd>
             </dl>
             <p className="mt-2 text-[10px] leading-relaxed text-muted">
               Form alanlarına yazarken kısayollar devre dışı kalır.
@@ -834,6 +1126,8 @@ export function TaggingWorkbench() {
               photo={viewerPhoto}
               points={[]}
               onPick={() => {}}
+              viewRef={viewRef}
+              onView={(yaw, pitch) => setView({ yaw, pitch })}
             />
 
             <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-gradient-to-b from-black/60 to-transparent p-3">

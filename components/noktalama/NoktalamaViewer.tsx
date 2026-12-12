@@ -1,8 +1,14 @@
 "use client";
 
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MutableRefObject,
+} from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
@@ -11,6 +17,50 @@ import Panorama from "@/components/panorama/Panorama";
 import PanoramaZoom from "@/components/panorama/PanoramaZoom";
 import { StitchedPhoto } from "@/components/tour/StitchedPhoto";
 import type { StitchedCorner, StitchedCorners } from "@/lib/stitched-photo";
+
+export type ViewDirection = {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  pitch: number;
+};
+
+function ViewReporter({
+  viewRef,
+  onView,
+}: {
+  viewRef: MutableRefObject<ViewDirection | null>;
+  onView?: (yaw: number, pitch: number) => void;
+}) {
+  const { camera } = useThree();
+  const direction = useMemo(() => new THREE.Vector3(), []);
+  const lastUpdate = useRef(0);
+
+  useFrame(({ clock }) => {
+    const now = clock.elapsedTime;
+    if (now - lastUpdate.current < 0.2) return;
+    lastUpdate.current = now;
+
+    camera.getWorldDirection(direction);
+    const yaw =
+      (Math.atan2(direction.x, direction.z) * 180) / Math.PI % 360;
+    const normalizedYaw = (yaw + 360) % 360;
+    const pitch =
+      (Math.asin(Math.max(-1, Math.min(1, direction.y))) * 180) / Math.PI;
+
+    viewRef.current = {
+      x: direction.x,
+      y: direction.y,
+      z: direction.z,
+      yaw: normalizedYaw,
+      pitch,
+    };
+    onView?.(normalizedYaw, pitch);
+  });
+
+  return null;
+}
 
 function CameraReset({
   controlsRef,
@@ -53,6 +103,8 @@ export function NoktalamaViewer({
   photo,
   points,
   onPick,
+  viewRef,
+  onView,
 }: {
   texture: THREE.Texture | null;
   rotation: [number, number, number];
@@ -62,6 +114,8 @@ export function NoktalamaViewer({
   photo: ArchivePhoto;
   points: StitchedCorner[];
   onPick: (corner: StitchedCorner) => void;
+  viewRef?: MutableRefObject<ViewDirection | null>;
+  onView?: (yaw: number, pitch: number) => void;
 }) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const [isPinching, setIsPinching] = useState(false);
@@ -125,6 +179,7 @@ export function NoktalamaViewer({
         target={initialTarget}
         resetKey={resetKey}
       />
+      {viewRef ? <ViewReporter viewRef={viewRef} onView={onView} /> : null}
     </Canvas>
   );
 }
