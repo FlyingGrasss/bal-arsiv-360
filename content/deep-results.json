@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-12",
+  "note": "Manual view (content/photo-angles.json), exact tour camera model. Valid means >=20 inliers, >=30% inlier ratio, plausible homography and NCC.",
+  "summary": {
+    "sift": { "tested": 3, "valid": 0, "medianInliers": 7, "bestInliers": 8 },
+    "loftr": { "tested": 3, "valid": 0, "medianInliers": 6, "bestInliers": 8 },
+    "disk": { "tested": 3, "valid": 0, "medianInliers": 4.5, "bestInliers": 5 }
+  },
+  "pairs": [
+    { "photoId": "f020", "location": 43, "locationName": "Konferans Salonu", "panoramaId": 45, "siftInliers": 8, "loftrInliers": 6, "diskInliers": 5 },
+    { "photoId": "f028", "location": 17, "locationName": "Örnek Sınıf", "panoramaId": 19, "siftInliers": 5, "loftrInliers": 4, "diskInliers": 4 },
+    { "photoId": "f090", "location": 42, "locationName": "Tören Alanı", "panoramaId": 44, "siftInliers": 7, "loftrInliers": 8, "diskInliers": 5 }
+  ]
+}

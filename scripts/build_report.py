@@ -9,6 +9,7 @@ import html
 import json
 import math
 import re
+from collections import Counter
 from pathlib import Path
 
 import cv2
@@ -18,17 +19,31 @@ OUT = ROOT / "docs" / "rapor.html"
 
 
 def read_json(path: str):
-    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+    return json.loads((ROOT / path).read_text(encoding="utf-8-sig"))
 
 
 def locations() -> list[dict]:
     text = (ROOT / "lib" / "tour-data.ts").read_text(encoding="utf-8")
-    panoramas = [int(value) for value in re.findall(r"panoramaId:\s*(\d+)", text)]
-    names = re.findall(r'name:\s*\{\s*tr:\s*"([^"]+)"', text)
+    rows = re.findall(
+        r'name:\s*\{\s*tr:\s*"([^"]+)"\s*,\s*en:\s*"[^"]*"\s*\},\s*panoramaId:\s*(\d+)',
+        text,
+    )
     return [
-        {"index": index, "name": names[index] if index < len(names) else str(index), "panoramaId": pano}
-        for index, pano in enumerate(panoramas)
+        {"index": index, "name": name, "panoramaId": int(panorama)}
+        for index, (name, panorama) in enumerate(rows)
     ]
+
+
+def image_data(path: Path) -> str:
+    image = cv2.imread(str(path))
+    if image is None:
+        return ""
+    height, width = image.shape[:2]
+    scale = 1400 / max(height, width)
+    if scale < 1:
+        image = cv2.resize(image, (int(width * scale), int(height * scale)))
+    ok, buffer = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 84])
+    return "data:image/jpeg;base64," + base64.b64encode(buffer).decode("ascii")
 
 
 def thumb_data(photo_id: str) -> str:
@@ -54,6 +69,7 @@ def main() -> None:
     angles = read_json("content/photo-angles.json")
     auto = read_json("content/photo-alignments.json")
     benchmark = read_json("content/matcher-benchmark.json")
+    deep = read_json("content/deep-results.json")
     locs = locations()
 
     kinds = {}
@@ -63,6 +79,7 @@ def main() -> None:
     skipped = sum(1 for value in assignments.values() if value == "skipped")
     unassigned = len(catalog) - len(assignments)
     assigned_locations = sorted(set(numeric_assignments.values()))
+    location_counts = Counter(numeric_assignments.values())
 
     auto_photos = auto.get("photos", {})
     auto_counts = {"high": 0, "medium": 0, "low": 0}
@@ -71,12 +88,12 @@ def main() -> None:
         auto_counts[confidence] = auto_counts.get(confidence, 0) + 1
 
     method_labels = {
-        "sift": "SIFT",
+        "sift": "SIFT + oran testi + RANSAC",
         "sift-clahe": "SIFT + CLAHE",
         "sift-magsac": "SIFT + MAGSAC",
         "orb": "ORB",
     }
-    method_summary = []
+    method_rows = []
     for method, label in method_labels.items():
         tested = []
         for pair in benchmark.get("pairs", []):
@@ -86,14 +103,26 @@ def main() -> None:
         valid = sum(1 for value in tested if value.get("valid"))
         inliers = sorted(value.get("inliers", 0) for value in tested)
         median = inliers[len(inliers) // 2] if inliers else 0
-        method_summary.append(
+        method_rows.append({"label": label, "set": "6 çift", "tested": len(tested), "valid": valid, "median": median})
+
+    for key, label in (("loftr", "LoFTR (derin, GPU)"), ("disk", "DISK + LightGlue (derin)")):
+        summary = deep["summary"][key]
+        method_rows.append(
             {
                 "label": label,
-                "tested": len(tested),
-                "valid": valid,
-                "median": median,
+                "set": "3 GT çift",
+                "tested": summary["tested"],
+                "valid": summary["valid"],
+                "median": summary["medianInliers"],
             }
         )
+
+    method_html = "".join(
+        f"<tr><td>{html.escape(row['label'])}</td><td>{row['set']}</td>"
+        f"<td class=\"num\">{row['tested']}</td><td class=\"num\">{row['valid']}</td>"
+        f"<td class=\"num\">{row['median']}</td></tr>"
+        for row in method_rows
+    )
 
     manual_rows = []
     for photo_id in ("f028", "f020", "f090"):
@@ -114,6 +143,20 @@ def main() -> None:
             }
         )
 
+    manual_html = "".join(
+        f"""
+        <tr>
+          <td><img class="thumb" src="{row['image']}" alt="{html.escape(row['title'])}"></td>
+          <td><strong>{html.escape(row['title'])}</strong><br><span class="muted">{row['id']}</span></td>
+          <td>{html.escape(row['location'])}</td>
+          <td class="num">{row['yaw']}</td>
+          <td class="num">{row['pitch']}</td>
+          <td class="num">{row['span']}</td>
+        </tr>
+        """
+        for row in manual_rows
+    )
+
     angular_total = sum(float(angle.get("span", 0)) for angle in angles.values()) / 360
     mean_angular = angular_total / 44 * 100
     covered_mean = angular_total / len(angles) * 100 if angles else 0
@@ -130,77 +173,90 @@ def main() -> None:
         ]
     )
 
-    method_rows = "".join(
-        f"<tr><td>{html.escape(row['label'])}</td><td class=\"num\">{row['tested']}/6</td>"
-        f"<td class=\"num\">{row['valid']}</td><td class=\"num\">{row['median']}</td></tr>"
-        for row in method_summary
+    location_items = sorted(location_counts.items())
+    half = (len(location_items) + 1) // 2
+    left = location_items[:half]
+    right = location_items[half:] + [None]
+    compact_rows = "".join(
+        f"<tr><td>{html.escape(locs[a[0]]['name'])}</td><td class=\"num\">{a[1]}</td>"
+        f"<td>{html.escape(locs[b[0]]['name']) if b else ''}</td>"
+        f"<td class=\"num\">{b[1] if b else ''}</td></tr>"
+        for a, b in zip(left, right)
     )
 
-    manual_html = "".join(
+    overlay_figures = "".join(
         f"""
-        <tr>
-          <td><img class="thumb" src="{row['image']}" alt="{html.escape(row['title'])}"></td>
-          <td><strong>{html.escape(row['title'])}</strong><br><span class="muted">{row['id']}</span></td>
-          <td>{html.escape(row['location'])}</td>
-          <td class="num">{row['yaw']}</td>
-          <td class="num">{row['pitch']}</td>
-          <td class="num">{row['span']}</td>
-        </tr>
+        <figure>
+          <img src="{image_data(ROOT / 'docs' / 'manual-previews' / filename)}" alt="{html.escape(caption)}">
+          <figcaption>{caption}</figcaption>
+        </figure>
         """
-        for row in manual_rows
+        for filename, caption in [
+            ("derslik.jpg", "Derslik: duvar yüzeyine dört köşe homografisi"),
+            ("tiyatro.jpg", "Konferans Salonu: baskı düzlemi"),
+            ("toren.jpg", "Tören Alanı: açık alan düzlemi"),
+        ]
     )
 
+    comparison = image_data(ROOT / "docs" / "figures" / "f090-karsilastirma.jpg")
     generated = datetime.datetime.now().strftime("%d.%m.%Y")
+
     document = f"""<!doctype html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <title>BAL Arşiv 360 — Bulgular Raporu</title>
 <style>
-  @page {{ size: A4; margin: 17mm 15mm 18mm 15mm; }}
+  @page {{ size: A4; margin: 15mm 14mm 17mm 14mm; }}
   * {{ box-sizing: border-box; }}
-  body {{ font-family: "Segoe UI", Arial, sans-serif; color: #1b1b1b; font-size: 10.3pt; line-height: 1.5; margin: 0; }}
-  h1, h2, h3 {{ font-family: Georgia, "Times New Roman", serif; color: #4a1520; margin: 0 0 6px; }}
-  h1 {{ font-size: 24pt; line-height: 1.15; }}
-  h2 {{ font-size: 15pt; margin-top: 20px; padding-bottom: 4px; border-bottom: 1px solid #d8ccc9; }}
-  h3 {{ font-size: 11.5pt; margin-top: 13px; }}
-  p {{ margin: 6px 0; }}
+  body {{ font-family: "Segoe UI", Arial, sans-serif; color: #1b1b1b; font-size: 9.9pt; line-height: 1.45; margin: 0; }}
+  h1, h2, h3 {{ font-family: Georgia, "Times New Roman", serif; color: #4a1520; margin: 0 0 5px; }}
+  h1 {{ font-size: 23pt; line-height: 1.12; }}
+  h2 {{ font-size: 14pt; margin-top: 15px; padding-bottom: 3px; border-bottom: 1px solid #d8ccc9; }}
+  h3 {{ font-size: 10.8pt; margin-top: 10px; }}
+  p {{ margin: 5px 0; }}
   .muted {{ color: #726b66; }}
-  .mono {{ font-family: Consolas, "Courier New", monospace; font-size: .93em; }}
-  .cover {{ border-top: 7px solid #4a1520; padding-top: 15px; margin-bottom: 18px; }}
-  .eyebrow {{ font-size: 8.5pt; letter-spacing: .16em; text-transform: uppercase; color: #8a5a2b; font-weight: 700; }}
-  .subtitle {{ color: #5a514b; font-size: 11pt; margin-top: 4px; }}
-  .rule {{ height: 3px; background: #8a5a2b; width: 72px; margin: 12px 0 16px; }}
-  .summary {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 12px 0 6px; }}
-  .stat {{ border: 1px solid #ddd3cc; border-radius: 6px; padding: 8px 9px; background: #faf8f5; }}
-  .stat b {{ display: block; font-size: 16pt; color: #4a1520; line-height: 1.15; }}
-  .stat span {{ font-size: 8.2pt; color: #6f6660; }}
-  .callout {{ border-left: 4px solid #8a5a2b; background: #faf6ef; padding: 8px 11px; margin: 10px 0; }}
+  .mono {{ font-family: Consolas, "Courier New", monospace; font-size: .92em; }}
+  .cover {{ border-top: 7px solid #4a1520; padding-top: 13px; margin-bottom: 14px; }}
+  .eyebrow {{ font-size: 8.2pt; letter-spacing: .16em; text-transform: uppercase; color: #8a5a2b; font-weight: 700; }}
+  .subtitle {{ color: #5a514b; font-size: 10.6pt; margin-top: 3px; }}
+  .rule {{ height: 3px; background: #8a5a2b; width: 72px; margin: 10px 0 12px; }}
+  .summary {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 5px; }}
+  .stat {{ border: 1px solid #ddd3cc; border-radius: 6px; padding: 7px 8px; background: #faf8f5; }}
+  .stat b {{ display: block; font-size: 15pt; color: #4a1520; line-height: 1.12; }}
+  .stat span {{ font-size: 7.9pt; color: #6f6660; }}
+  .callout {{ border-left: 4px solid #8a5a2b; background: #faf6ef; padding: 7px 10px; margin: 8px 0; }}
   .callout strong {{ color: #4a1520; }}
-  table {{ width: 100%; border-collapse: collapse; margin: 7px 0 10px; font-size: 9.2pt; page-break-inside: avoid; }}
-  th {{ background: #4a1520; color: #fff; text-align: left; padding: 5px 6px; font-weight: 600; }}
-  td {{ border-bottom: 1px solid #e4dcd7; padding: 5px 6px; vertical-align: middle; }}
+  table {{ width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 8.9pt; page-break-inside: avoid; }}
+  th {{ background: #4a1520; color: #fff; text-align: left; padding: 4px 5px; font-weight: 600; }}
+  td {{ border-bottom: 1px solid #e4dcd7; padding: 4px 5px; vertical-align: middle; }}
   .num {{ text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }}
-  .thumb {{ width: 44px; height: 44px; object-fit: cover; border-radius: 3px; display: block; }}
-  .bar-row {{ display: grid; grid-template-columns: 70px 1fr 32px; gap: 7px; align-items: center; margin: 3px 0; font-size: 9pt; }}
-  .bar {{ height: 9px; background: #eee8e2; border-radius: 99px; overflow: hidden; }}
+  .thumb {{ width: 40px; height: 40px; object-fit: cover; border-radius: 3px; display: block; }}
+  .bar-row {{ display: grid; grid-template-columns: 66px 1fr 30px; gap: 6px; align-items: center; margin: 2px 0; font-size: 8.8pt; }}
+  .bar {{ height: 8px; background: #eee8e2; border-radius: 99px; overflow: hidden; }}
   .bar i {{ display: block; height: 100%; background: #8a5a2b; border-radius: 99px; }}
   .bar-row b {{ text-align: right; color: #4a1520; }}
-  ul {{ margin: 5px 0 8px 18px; padding: 0; }}
-  li {{ margin: 3px 0; }}
-  .two {{ display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }}
-  .small {{ font-size: 8.6pt; }}
-  .footer-note {{ margin-top: 18px; padding-top: 8px; border-top: 1px solid #d8ccc9; color: #726b66; font-size: 8.3pt; }}
-  .avoid {{ page-break-inside: avoid; }}
+  ul {{ margin: 4px 0 6px 17px; padding: 0; }}
+  li {{ margin: 2px 0; }}
+  .two {{ display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }}
+  .three {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 7px 0 9px; }}
+  figure {{ margin: 0; border: 1px solid #e4dcd7; border-radius: 5px; overflow: hidden; background: #faf8f5; }}
+  figure img {{ display: block; width: 100%; height: 132px; object-fit: cover; }}
+  figcaption {{ padding: 3px 5px; font-size: 7.6pt; color: #5a514b; line-height: 1.3; }}
+  .wide {{ margin: 6px 0 9px; }}
+  .wide img {{ height: 62mm; width: 100%; object-fit: cover; background: #f2ede8; }}
+  .small {{ font-size: 8.3pt; }}
+  .tight td {{ padding: 3px 5px; }}
+  .footer-note {{ margin-top: 14px; padding-top: 7px; border-top: 1px solid #d8ccc9; color: #726b66; font-size: 8pt; }}
 </style>
 </head>
 <body>
   <div class="cover">
-    <div class="eyebrow">TÜBİTAK 2204 · Ön Bulgular</div>
+    <div class="eyebrow">TÜBİTAK 2204 · Teknik Ön Rapor</div>
     <h1>BAL Arşiv 360</h1>
-    <div class="subtitle">Tarihî fotoğrafların 360° kampüs turuna yerleştirilmesi:<br>manuel açı, otomatik eşleştirme ve kapsama ölçümü</div>
+    <div class="subtitle">Tarihî fotoğrafların 360° kampüs turuna yerleştirilmesi:<br>yöntem karşılaştırması, kapsama ve görünür değişim</div>
     <div class="rule"></div>
-    <p class="muted">{generated} · 90 fotoğraflık arşiv · 44 tur konumu · Türkçe teknik rapor</p>
+    <p class="muted">{generated} · 90 görsellik arşiv · 44 tur konumu · Türkçe teknik rapor</p>
   </div>
 
   <div class="summary">
@@ -211,103 +267,152 @@ def main() -> None:
   </div>
 
   <div class="callout">
-    <strong>Kısa sonuç.</strong> SIFT/ORB tabanlı otomatik açı arama bu arşivde güvenilir sonuç vermedi:
-    işlenen 33 fotoğrafın tamamı düşük güven veya eşleşmesiz kaldı. Ham inlier sayıları yüksek görünse de
-    geometri kontrolleri bu adayların küçük/tekrarlı dokulara oturduğunu gösterdi. Güvenilir yol,
-    <strong>/etiketle</strong> içindeki manuel açı kaydıdır; 3 fotoğraf için bu yöntemle açı üretildi.
+    <strong>Kısa sonuç.</strong> Otomatik özellik eşleştirme bu arşivde güvenilir açı üretmedi:
+    SIFT, ORB, CLAHE, MAGSAC, LoFTR ve DISK+LightGlue ile 33 fotoğrafın tamamı düşük güven verdi.
+    Bunun nedeni yalnızca görüntü farkı değil; arşiv fotoğraflarının çoğu sahnenin görünümü değil,
+    duvara asılmış bir baskı. Doğru model <strong>dört köşe düzlem homografisidir</strong>; üç örnekte
+    fotoğraf panoramaya bu yöntemle oturtuldu.
   </div>
 
-  <h2>1. Veri seti ve kapsam</h2>
+  <h2>1. İki tür yerleştirme problemi</h2>
+  <p>Arşivde iki tür görsel var. <strong>Sahne görünümü</strong> fotoğrafları eski binayı, bahçeyi veya
+  tören alanını gösterir; bunlar kamera pozuyla eşleştirilebilir. <strong>Duvarda baskı</strong>
+  fotoğrafları ise sınıf panosu, portre, logo veya sergi baskısıdır; fotoğrafın içeriği duvarın içeriği
+  olmadığı için görünüm eşleştirmesi tanım gereği yanlış problemi çözer.</p>
+
+  <table>
+    <tr><th>Tür</th><th>Örnek</th><th>Doğru model</th><th>Bu raporda</th></tr>
+    <tr><td>Sahne görünümü</td><td>f090 · Tören Alanı</td><td>Kamera pozu + homografi</td><td>Otomatik 0/33; görünüm artık aynı değil</td></tr>
+    <tr><td>Duvarda baskı</td><td>f028 · Örnek Sınıf</td><td>Dört köşe düzlem homografisi</td><td>3/3 görsel oturtma</td></tr>
+    <tr><td>Panel / logo / tarama</td><td>23 panel, 8 logo, 2 tarama</td><td>Galeri; 3B yerleştirme yok</td><td>Kapsam dışı</td></tr>
+  </table>
+
+  <p><strong>Açı kaydı neden yetmiyor?</strong> <span class="mono">photo-angles.json</span> içindeki
+  yaw/pitch/span, baskının yerleştirileceği yüzeyin yönünü verir; fotoğrafın çekildiği kamera pozu
+  değildir. f020 için kaydedilen 172° Konferans Salonu'nda seyirci tarafını gösteriyor; sahne 352°'de.
+  Bu 180° fark, açının tek başına yerleştirme olmadığını gösteriyor. Dört köşe, bu belirsizliği
+  ortadan kaldırır.</p>
+
+  <h2>2. Denenen yöntemler</h2>
+  <table>
+    <tr><th>Yöntem</th><th>Test seti</th><th class="num">Denenen</th><th class="num">Geçen</th><th class="num">Medyan inlier</th></tr>
+    {method_html}
+  </table>
+  <p class="small muted">“Geçen”, 20+ inlier, %30+ inlier oranı, makul homografi alanı/yayılımı ve
+  fotometrik kontrolü birlikte sağlayan aday sayısıdır. LoFTR ve DISK+LightGlue, manuel açının
+  gösterdiği görünümde (ground truth) denendi; yine de eşik altında kaldı.</p>
+
+  <ul>
+    <li><strong>SIFT / ORB / CLAHE / MAGSAC:</strong> 33 fotoğrafın tamamı düşük güven; ham inlier
+      sayıları yüksek olsa da geometri kontrolleri tekrarlı doku adaylarını eledi.</li>
+    <li><strong>LoFTR:</strong> Üç ground-truth çiftte en iyi 8 inlier; homografi için yetersiz.</li>
+    <li><strong>DISK + LightGlue:</strong> Üç çiftte en iyi 5 inlier; aynı sonuç.</li>
+    <li><strong>RoMa:</strong> Windows'ta yerel korelasyon yolu 8 GB VRAM'de taştı; doğrulanmış bir
+      sonuç üretmedi. Aynı sınırlama geçerli: duvar baskısında içerik eşleşmez.</li>
+    <li><strong>Çizgi / kaçış noktası / düzlem:</strong> Duvarda baskı için doğru yön; henüz
+      uygulanmadı. Bir sonraki adım, dört köşeyi otomatik önermek için duvar düzlemi ve çizgi
+      kesişimlerini kullanmak.</li>
+  </ul>
+
+  <h2>3. Neden otomatik eşleştirme başarısız?</h2>
+  <ul>
+    <li><strong>Dönem ve baskı farkı:</strong> siyah-beyaz tarama, renk kayması, lens ve kırpma;
+      SIFT tanımlayıcıları aynı noktayı farklı vektörlerle temsil ediyor.</li>
+    <li><strong>Paralaks:</strong> eski kamera panoramanın merkezinde değil; sahnedeki derinlik
+      homografiyi bozuyor.</li>
+    <li><strong>Duvar baskısı:</strong> fotoğrafın pikseli duvarın pikseli değil; eşleştirme
+      yanlış problemi çözüyor.</li>
+    <li><strong>Tekrarlı doku:</strong> ağaç, koltuk, tuğla ve masa yüksek inlier üretiyor; bu
+      sayı doğru eşleşme anlamına gelmiyor.</li>
+    <li><strong>Açı kaydı kamera pozu değil:</strong> f020'de 180° fark; yaw/pitch/span yüzey
+      yönünü tarif ediyor.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Ölçüt.</strong> Bu arşivde otomatik bir adayın üretim için kabul edilmesi en az
+    <strong>20 inlier</strong>, <strong>%30 inlier oranı</strong> ve görsel/fotometrik doğrulama
+    gerektiriyor. Doğru görünümde bile 4–8 inlier kaldı; bu, homografiyi güvenilir kılmıyor.
+  </div>
+
+  <figure class="wide">
+    <img src="{comparison}" alt="f090 eski bina ve bugünkü görünüm">
+    <figcaption><strong>Şekil 1.</strong> f090 · Tören Alanı: eski bina (sol) ve aynı konumdan bugünkü
+    görünüm (sağ, yaw 240°). Bina ölçeği, cephe ve çevre dokusu değişmiş; görünür alan değişimi büyük.</figcaption>
+  </figure>
+
+  <h2>4. Çalışan yöntem: dört köşe homografisi</h2>
+  <p>Fotoğrafın yerleştirileceği yüzeyde dört köşe işaretlenir; bu dört nokta fotoğrafın dört köşesine
+  eşlenir. Tek bir düzlem varsayımıyla perspektif dönüşümü hesaplanır, fotoğraf yüzeye oturtulur.
+  Yöntem otomatik değildir; fotoğraf başına dört tıklama ve yaklaşık 1–2 dakika gerekir.</p>
+  <div class="three">{overlay_figures}</div>
+  <p class="small muted">Şekil 2–4, prototipte dört köşe ile yerleştirilmiş üç örnektir. Derslik ve
+  konferans salonu iç mekân, tören alanı açık alan. Bu örneklerde köşeler gerçek yüzey sınırlarına tam
+  oturmadığı için baskı yer yer havada duruyor; yöntemin doğru sonucu, köşeler duvar/pano/cephe
+  sınırlarına denk getirildiğinde alınır. Dört köşe, bu yüzeyi sabitlediği için açı kaydından daha
+  güvenilirdir.</p>
+
+  <ul>
+    <li><strong>Güçlü yanı:</strong> düzlem üzerinde doğru perspektif; otomatik eşleştirmenin
+      çözemediği duvar baskılarında çalışıyor.</li>
+    <li><strong>Sınırı:</strong> yüzey görünmüyorsa veya fotoğraf birden fazla düzlemi kapsıyorsa
+      tek homografi yetmez; parça parça yerleştirme gerekir.</li>
+    <li><strong>Ölçek:</strong> 15–25 sahne çifti için yaklaşık 30–60 dakika; otomatik ön yerleşim
+      ile bu süre kısalabilir.</li>
+  </ul>
+
+  <h2>5. Kapsama, değişim ve durum</h2>
   <div class="two">
     <div>
-      <h3>Katalog dağılımı</h3>
-      {bars}
-      <p class="small muted">90 görsel: 57 fotoğraf, 23 sergi paneli, 8 logo, 2 taranmış belge.</p>
-    </div>
-    <div>
-      <h3>Etiketleme durumu</h3>
-      <table class="small">
-        <tr><th>Durum</th><th class="num">Sayı</th></tr>
+      <table class="tight small">
+        <tr><th>Ölçüm</th><th class="num">Değer</th></tr>
+        <tr><td>Katalog</td><td class="num">90</td></tr>
         <tr><td>Konuma atanmış</td><td class="num">{len(numeric_assignments)}</td></tr>
         <tr><td>Atlanmış</td><td class="num">{skipped}</td></tr>
         <tr><td>Henüz değil</td><td class="num">{unassigned}</td></tr>
         <tr><td>Fotoğraflı konum</td><td class="num">{len(assigned_locations)}/44</td></tr>
+        <tr><td>Açı kaydedilen</td><td class="num">{len(angles)}</td></tr>
       </table>
     </div>
-  </div>
-  <p>Gruplar, portreler, logolar, sergi panoları ve tekrarlar ayıklandığında yaklaşık
-  <strong>15–25 kullanılabilir sahne çifti</strong> kalıyor. Bu, bir yöntem karşılaştırması ve
-  vaka çalışması için yeterli; kampüsün tamamı için istatistiksel genelleme için değil.</p>
-
-  <h2>2. Uygulanan yöntemler</h2>
-  <h3>2.1 Manuel açı kaydı (güvenilir yol)</h3>
-  <p><strong>/etiketle</strong> ekranında panoramayı fotoğrafın çekildiği yöne çevirip <strong>A</strong>
-  tuşu ile dünya koordinatındaki <em>yaw</em>, <em>pitch</em> ve <em>span</em> kaydedilir.
-  <strong>[</strong> ve <strong>]</strong> açıklığı 5° değiştirir. Kayıtlar
-  <span class="mono">content/photo-angles.json</span> dosyasına yazılır. Bu yöntem, fotoğrafın
-  panoramadaki yönünü insan gözüyle belirler; otomatik eşleştirmenin ground truth'u olarak kullanılabilir.</p>
-
-  <h3>2.2 Otomatik SIFT + yaw taraması</h3>
-  <p>Her atanmış fotoğraf için panorama önizlemesinde 20° adımlarla yaw taraması, ardından orta
-  çözünürlükte ±15°/5° hassaslaştırma yapıldı. SIFT + oran testi + RANSAC homografi sonrası şu
-  geometri kontrolleri uygulandı: inlier sayısı, inlier oranı, eski görüntü üzerindeki yayılım,
-  dört bölge, homografi alanı, minimum kenar ve yaw açıklığı. Amaç, tekrarlı doku üzerindeki sahte
-  eşleşmeleri elemekti.</p>
-
-  <h3>2.3 Karşılaştırma deneyi</h3>
-  <p>Altı fotoğraf–panorama çifti üzerinde dört varyant denendi: SIFT, SIFT + CLAHE (kontrast
-  eşitleme), SIFT + MAGSAC ve ORB. Her varyant aynı yaw araması ve geometri kontrollerinden geçti.</p>
-
-  <h2>3. Sonuçlar</h2>
-  <h3>3.1 Tam otomatik tarama (33 fotoğraf)</h3>
-  <table>
-    <tr><th>Güven</th><th class="num">Fotoğraf</th><th>Yorum</th></tr>
-    <tr><td>Yüksek</td><td class="num">{auto_counts.get("high", 0)}</td><td>Geometri kontrolünü geçen</td></tr>
-    <tr><td>Orta</td><td class="num">{auto_counts.get("medium", 0)}</td><td>İnsan doğrulaması gereken</td></tr>
-    <tr><td>Düşük / eşleşmesiz</td><td class="num">{auto_counts.get("low", 0)}</td><td>Kullanılamaz aday</td></tr>
-  </table>
-
-  <h3>3.2 Yöntem karşılaştırması (6 çift)</h3>
-  <table>
-    <tr><th>Yöntem</th><th class="num">Denenen</th><th class="num">Geçen</th><th class="num">Medyan ham inlier</th></tr>
-    {method_rows}
-  </table>
-  <p class="small muted">Ham inlier, geometri kontrolünden önceki en iyi adaydır. “Geçen” sütunu,
-  alan/yayılım/açıklık kontrollerini geçen aday sayısıdır. ORB bu çiftlerde kullanılabilir eşleşme
-  üretmedi; MAGSAC, RANSAC ile aynı sonucu verdi.</p>
-
-  <div class="callout">
-    <strong>Neden başarısız?</strong> Eski taramalar ile modern panoramalar arasında dönem, baskı/renk,
-    lens, kırpma ve projeksiyon farkı var. SIFT’in bulduğu yüksek inlier sayıları çoğu zaman ağaç,
-    koltuk, tuğla veya masa gibi tekrarlı dokuların küçük bir yamaya oturmasından geliyor.
-    Geometri kontrolleri bu adayları eliyor; geriye güvenilir açı kalmıyor.
+    <div>
+      <h3>Tanımlar</h3>
+      <p class="small"><strong>Konum kapsaması:</strong> en az bir fotoğrafı olan konum / 44.</p>
+      <p class="small"><strong>Açısal kapsama:</strong> her konumda yaw ± span/2 aralıklarının
+      birleşimi / 360; aynı yöne bakan fotoğraflar tekrar sayılmaz.</p>
+      <p class="small"><strong>Görünür alan değişimi:</strong> 1 − ortak bina/peyzaj maskesi / eski
+      maske. Maskeleme henüz yapılmadı.</p>
+      <p class="small"><strong>Durum:</strong> faal / kullanım dışı / yıkılmış; manuel etiket alanı,
+      bu raporda yok.</p>
+    </div>
   </div>
 
-  <h3>3.3 Manuel açı örnekleri ve kapsama</h3>
-  <table>
-    <tr><th></th><th>Fotoğraf</th><th>Konum</th><th class="num">Yaw</th><th class="num">Pitch</th><th class="num">Span</th></tr>
-    {manual_html}
-  </table>
   <p>Toplam konum kapsaması <strong>{len(assigned_locations)}/44 = {pct(len(assigned_locations) / 44 * 100)}</strong>.
-  Açı kaydedilen 3 fotoğrafla ortalama açısal kapsama 44 konum üzerinden
-  <strong>{pct(mean_angular)}</strong>; yalnızca açılı konumlar üzerinden
-  <strong>{pct(covered_mean)}</strong>. Bu düşük değer, henüz yalnızca üç açının işaretlendiğini
-  gösterir; araç hazır, kalan fotoğraflar işaretlendikçe yükselecek.</p>
+  Üç açıyla ortalama açısal kapsama 44 konum üzerinden <strong>{pct(mean_angular)}</strong>, yalnızca
+  açılı konumlar üzerinden <strong>{pct(covered_mean)}</strong>. Bu değerler henüz üç fotoğrafı
+  temsil ediyor; 15–25 sahne çifti işaretlendikçe yükselecek.</p>
 
-  <h2>4. Bulgular ve öneri</h2>
+  <h2>6. Sonuç ve öneri</h2>
+  <table>
+    <tr><th>Fotoğraf türü</th><th>Yöntem</th><th>Durum</th></tr>
+    <tr><td>Sahne görünümü</td><td>SIFT/LoFTR aday + manuel doğrulama</td><td>0/33 otomatik</td></tr>
+    <tr><td>Duvarda baskı</td><td>Dört köşe homografisi</td><td>3/3 görsel</td></tr>
+    <tr><td>Panel / logo / tarama</td><td>Galeri; 3B yerleştirme yok</td><td>Kapsam dışı</td></tr>
+  </table>
   <ul>
-    <li><strong>Otomatik açı bulma bu arşivde tek başına kullanılamaz.</strong> SIFT/ORB/CLAHE/MAGSAC
-      varyantlarının hiçbiri doğrulanmış sonuç üretmedi. Yüksek ham inlier, doğru eşleşme anlamına gelmiyor.</li>
-    <li><strong>Manuel açı kaydı güvenilir.</strong> Panoramayı doğru yöne çevirip <strong>A</strong> ile
-      kaydetmek, öğretmenin “açı tespit edilebilir mi?” sorusuna pratik ve doğrulanabilir bir cevap veriyor.</li>
-    <li><strong>Kapsama ölçülebilir.</strong> Konum kapsaması 17/44; açısal kapsama için önce açıların
-      işaretlenmesi gerekiyor. Aynı yöne bakan fotoğraflar birleşimde tekrar sayılmaz.</li>
-    <li><strong>Veri bir vaka çalışması için yeterli.</strong> 15–25 sahne çifti, manuel ground truth ve
-      otomatik karşılaştırma ile anlamlı bir teknik bulgu üretir; tam otomatik ürün iddiası için yeterli değil.</li>
-    <li><strong>Değişim yüzdesi ayrı bir iştir.</strong> Ham piksel farkı geçerli değil; bina/bitki/gökyüzü
-      maskeleri veya manuel işaretleme gerekir. Bina durumu (yıkılmış / kullanım dışı / faal) manuel etiket
-      alanıdır ve bu raporda yoktur.</li>
+    <li><strong>Otomatik eşleştirme tek başına ürün için kullanılmamalı.</strong> Aday üretmek için
+      kullanılabilir; karar için manuel doğrulama gerekir.</li>
+    <li><strong>Ana yöntem dört köşe homografisi olmalı.</strong> 15–25 sahne çifti için ölçeklenebilir
+      ve görsel olarak doğrulanabilir.</li>
+    <li><strong>Değişim ve durum ayrı etiketlenmeli.</strong> Görünür alan değişimi için bina/bitki/
+      gökyüzü maskeleri; durum için faal/kullanım dışı/yıkılmış alanı gerekir.</li>
+    <li><strong>Zaman çizelgesi:</strong> iş 25–28 Aralık'ta tamamlanmalı; TÜBİTAK başvurusu
+      4 Ocak 17:30. Bu rapor ön bulgudur, nihai teslim değildir.</li>
   </ul>
+
+  <h3>Ek: fotoğrafı olan 17 konum</h3>
+  <table class="tight small">
+    <tr><th>Konum</th><th class="num">Foto</th><th>Konum</th><th class="num">Foto</th></tr>
+    {compact_rows}
+  </table>
 
   <h3>Yeniden üretim</h3>
   <p class="small"><span class="mono">pnpm align:photos</span> otomatik deneyi,
@@ -318,8 +423,8 @@ def main() -> None:
   <span class="mono">docs/kapsama.md</span>.</p>
 
   <div class="footer-note">
-    Bu bir ön bulgu raporudur; otomatik eşleştirme sonuçları üretim için değil, yöntem karşılaştırması için
-    üretilmiştir. Arşiv fotoğraflarının hakları ve yayın izni ayrıca değerlendirilmelidir.
+    Bu bir ön bulgu raporudur; otomatik eşleştirme sonuçları üretim için değil, yöntem karşılaştırması
+    için üretilmiştir. Arşiv fotoğraflarının hakları ve yayın izni ayrıca değerlendirilmelidir.
   </div>
 </body>
 </html>"""
