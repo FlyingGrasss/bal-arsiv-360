@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>BAL Arşiv 360 — Bulgular Raporu</title>
+<style>
+  @page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b1b1b; font-size: 10.3pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: #4a1520; margin: 0 0 6px; }
+  h1 { font-size: 24pt; line-height: 1.15; }
+  h2 { font-size: 15pt; margin-top: 20px; padding-bottom: 4px; border-bottom: 1px solid #d8ccc9; }
+  h3 { font-size: 11.5pt; margin-top: 13px; }
+  p { margin: 6px 0; }
+  .muted { color: #726b66; }
+  .mono { font-family: Consolas, "Courier New", monospace; font-size: .93em; }
+  .cover { border-top: 7px solid #4a1520; padding-top: 15px; margin-bottom: 18px; }
+  .eyebrow { font-size: 8.5pt; letter-spacing: .16em; text-transform: uppercase; color: #8a5a2b; font-weight: 700; }
+  .subtitle { color: #5a514b; font-size: 11pt; margin-top: 4px; }
+  .rule { height: 3px; background: #8a5a2b; width: 72px; margin: 12px 0 16px; }
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 12px 0 6px; }
+  .stat { border: 1px solid #ddd3cc; border-radius: 6px; padding: 8px 9px; background: #faf8f5; }
+  .stat b { display: block; font-size: 16pt; color: #4a1520; line-height: 1.15; }
+  .stat span { font-size: 8.2pt; color: #6f6660; }
+  .callout { border-left: 4px solid #8a5a2b; background: #faf6ef; padding: 8px 11px; margin: 10px 0; }
+  .callout strong { color: #4a1520; }
+  table { width: 100%; border-collapse: collapse; margin: 7px 0 10px; font-size: 9.2pt; page-break-inside: avoid; }
+  th { background: #4a1520; color: #fff; text-align: left; padding: 5px 6px; font-weight: 600; }
+  td { border-bottom: 1px solid #e4dcd7; padding: 5px 6px; vertical-align: middle; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 3px; display: block; }
+  .bar-row { display: grid; grid-template-columns: 70px 1fr 32px; gap: 7px; align-items: center; margin: 3px 0; font-size: 9pt; }
+  .bar { height: 9px; background: #eee8e2; border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #8a5a2b; border-radius: 99px; }
+  .bar-row b { text-align: right; color: #4a1520; }
+  ul { margin: 5px 0 8px 18px; padding: 0; }
+  li { margin: 3px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+  .small { font-size: 8.6pt; }
+  .footer-note { margin-top: 18px; padding-top: 8px; border-top: 1px solid #d8ccc9; color: #726b66; font-size: 8.3pt; }
+  .avoid { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+  <div class="cover">
+    <div class="eyebrow">TÜBİTAK 2204 · Ön Bulgular</div>
+    <h1>BAL Arşiv 360</h1>
+    <div class="subtitle">Tarihî fotoğrafların 360° kampüs turuna yerleştirilmesi:<br>manuel açı, otomatik eşleştirme ve kapsama ölçümü</div>
+    <div class="rule"></div>
+    <p class="muted">12.12.2026 · 90 fotoğraflık arşiv · 44 tur konumu · Türkçe teknik rapor</p>
+  </div>
+
+  <div class="summary">
+    <div class="stat"><b>90</b><span>katalog görseli</span></div>
+    <div class="stat"><b>33</b><span>konuma atanmış fotoğraf</span></div>
+    <div class="stat"><b>17/44</b><span>fotoğrafı olan konum</span></div>
+    <div class="stat"><b>0/33</b><span>otomatik doğrulanan hizalama</span></div>
+  </div>
+
+  <div class="callout">
+    <strong>Kısa sonuç.</strong> SIFT/ORB tabanlı otomatik açı arama bu arşivde güvenilir sonuç vermedi:
+    işlenen 33 fotoğrafın tamamı düşük güven veya eşleşmesiz kaldı. Ham inlier sayıları yüksek görünse de
+    geometri kontrolleri bu adayların küçük/tekrarlı dokulara oturduğunu gösterdi. Güvenilir yol,
+    <strong>/etiketle</strong> içindeki manuel açı kaydıdır; 3 fotoğraf için bu yöntemle açı üretildi.
+  </div>
+
+  <h2>1. Veri seti ve kapsam</h2>
+  <div class="two">
+    <div>
+      <h3>Katalog dağılımı</h3>
+      <div class="bar-row"><span>Fotoğraf</span><div class="bar"><i style="width:63.3%"></i></div><b>57</b></div><div class="bar-row"><span>Panel</span><div class="bar"><i style="width:25.6%"></i></div><b>23</b></div><div class="bar-row"><span>Logo</span><div class="bar"><i style="width:8.9%"></i></div><b>8</b></div><div class="bar-row"><span>Tarama</span><div class="bar"><i style="width:2.2%"></i></div><b>2</b></div>
+      <p class="small muted">90 görsel: 57 fotoğraf, 23 sergi paneli, 8 logo, 2 taranmış belge.</p>
+    </div>
+    <div>
+      <h3>Etiketleme durumu</h3>
+      <table class="small">
+        <tr><th>Durum</th><th class="num">Sayı</th></tr>
+        <tr><td>Konuma atanmış</td><td class="num">33</td></tr>
+        <tr><td>Atlanmış</td><td class="num">25</td></tr>
+        <tr><td>Henüz değil</td><td class="num">32</td></tr>
+        <tr><td>Fotoğraflı konum</td><td class="num">17/44</td></tr>
+      </table>
+    </div>
+  </div>
+  <p>Gruplar, portreler, logolar, sergi panoları ve tekrarlar ayıklandığında yaklaşık
+  <strong>15–25 kullanılabilir sahne çifti</strong> kalıyor. Bu, bir yöntem karşılaştırması ve
+  vaka çalışması için yeterli; kampüsün tamamı için istatistiksel genelleme için değil.</p>
+
+  <h2>2. Uygulanan yöntemler</h2>
+  <h3>2.1 Manuel açı kaydı (güvenilir yol)</h3>
+  <p><strong>/etiketle</strong> ekranında panoramayı fotoğrafın çekildiği yöne çevirip <strong>A</strong>
+  tuşu ile dünya koordinatındaki <em>yaw</em>, <em>pitch</em> ve <em>span</em> kaydedilir.
+  <strong>[</strong> ve <strong>]</strong> açıklığı 5° değiştirir. Kayıtlar
+  <span class="mono">content/photo-angles.json</span> dosyasına yazılır. Bu yöntem, fotoğrafın
+  panoramadaki yönünü insan gözüyle belirler; otomatik eşleştirmenin ground truth'u olarak kullanılabilir.</p>
+
+  <h3>2.2 Otomatik SIFT + yaw taraması</h3>
+  <p>Her atanmış fotoğraf için panorama önizlemesinde 20° adımlarla yaw taraması, ardından orta
+  çözünürlükte ±15°/5° hassaslaştırma yapıldı. SIFT + oran testi + RANSAC homografi sonrası şu
+  geometri kontrolleri uygulandı: inlier sayısı, inlier oranı, eski görüntü üzerindeki yayılım,
+  dört bölge, homografi alanı, minimum kenar ve yaw açıklığı. Amaç, tekrarlı doku üzerindeki sahte
+  eşleşmeleri elemekti.</p>
+
+  <h3>2.3 Karşılaştırma deneyi</h3>
+  <p>Altı fotoğraf–panorama çifti üzerinde dört varyant denendi: SIFT, SIFT + CLAHE (kontrast
+  eşitleme), SIFT + MAGSAC ve ORB. Her varyant aynı yaw araması ve geometri kontrollerinden geçti.</p>
+
+  <h2>3. Sonuçlar</h2>
+  <h3>3.1 Tam otomatik tarama (33 fotoğraf)</h3>
+  <table>
+    <tr><th>Güven</th><th class="num">Fotoğraf</th><th>Yorum</th></tr>
+    <tr><td>Yüksek</td><td class="num">0</td><td>Geometri kontrolünü geçen</td></tr>
+    <tr><td>Orta</td><td class="num">0</td><td>İnsan doğrulaması gereken</td></tr>
+    <tr><td>Düşük / eşleşmesiz</td><td class="num">33</td><td>Kullanılamaz aday</td></tr>
+  </table>
+
+  <h3>3.2 Yöntem karşılaştırması (6 çift)</h3>
+  <table>
+    <tr><th>Yöntem</th><th class="num">Denenen</th><th class="num">Geçen</th><th class="num">Medyan ham inlier</th></tr>
+    <tr><td>SIFT</td><td class="num">5/6</td><td class="num">0</td><td class="num">16</td></tr><tr><td>SIFT + CLAHE</td><td class="num">3/6</td><td class="num">0</td><td class="num">21</td></tr><tr><td>SIFT + MAGSAC</td><td class="num">5/6</td><td class="num">0</td><td class="num">16</td></tr><tr><td>ORB</td><td class="num">0/6</td><td class="num">0</td><td class="num">0</td></tr>
+  </table>
+  <p class="small muted">Ham inlier, geometri kontrolünden önceki en iyi adaydır. “Geçen” sütunu,
+  alan/yayılım/açıklık kontrollerini geçen aday sayısıdır. ORB bu çiftlerde kullanılabilir eşleşme
+  üretmedi; MAGSAC, RANSAC ile aynı sonucu verdi.</p>
+
+  <div class="callout">
+    <strong>Neden başarısız?</strong> Eski taramalar ile modern panoramalar arasında dönem, baskı/renk,
+    lens, kırpma ve projeksiyon farkı var. SIFT’in bulduğu yüksek inlier sayıları çoğu zaman ağaç,
+    koltuk, tuğla veya masa gibi tekrarlı dokuların küçük bir yamaya oturmasından geliyor.
+    Geometri kontrolleri bu adayları eliyor; geriye güvenilir açı kalmıyor.
+  </div>
+
+  <h3>3.3 Manuel açı örnekleri ve kapsama</h3>
+  <table>
+    <tr><th></th><th>Fotoğraf</th><th>Konum</th><th class="num">Yaw</th><th class="num">Pitch</th><th class="num">Span</th></tr>
+    
+        <tr>
+          <td><img class="thumb" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCABdAKADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCiHAP+HapDNhQMncCfpjtVWBxK2AwHr6/hUxgfYWz075risbE6z547VYgn5AIA9TzWbvZMfKxz6U95NoHzbScnFFgPULCf/RoORjYv8qtpcAdxWJpkmbG3J6mNT+gq6shz1H4Uh3NeO4zjmpftAH/66wbzVE022NxKGYAhQo6kntU2m6kNRg83ypIiDtKOOR/9aiwXNSS4BqBrio2Oe9QCeF2eOOZGdPvKrAlfqKLASyTkHrVaacgUr1j6rrEFg7RyR3LFBlmjiJUegz6nj86YiCa4PmyZz1qP7RVFr03jExB4izZxKgbg9MYYe3es+91C/hgmeG3jPloSxJOQcZJHGCB9eaANSHUWmu5YfKKhBw2fQ9x2znjr+FatrcuuBk+1eaQ61rEjG7SV3CEbsKApx6gCupj1W5g0y7urjyl8tAY3jBxuPAHU9Dt59+lMDqYdVmk1E2phBiA/1gY5DYzggjGDzyCf1rVSQ4ryWHXNXhb7WtxMIzJiOVhlWPTBJ68Dp7V6lZzedBFLx86huPcUmCL4YsuP0NV0BWSQjoWz+gH9Ke0oCZxUWnTfardJtuN43AexqGWjz+y0yK8lVy6oQuCEC5PTtj9a0TptnbRFpCdo64HP/jorm1Lr5UnmlmVQM55z0pLuSS4kXdcIpVcYYkVZB0dsuhNzHJED15dl/Qmqo8SaRG5SG1lPzbFd1whPuc5xWAdPuHTfHsZR1IatuKW1ewYTsWQZHllhjPBHT0IPNFgK+pT297etOSuFjQRAEr5eB2I988VvWvjDTxGsckkwlAAJePGTj2rjXe4ObZt8cbLuw2QrDjn3HA/KgzNbSBJGyx+n14p2Fc6m+vm1u72rcSLaIuAiHbubrk598D8KTT9fureUQIyhVfbISBhiOp+lZFrfRRW5i24uCGYSAkMc7QBkH0DnnvirukvB9vjR5yVVuGxjec8ZFAXOmXxIXQskLFM4DEEBj7VlLI9pGk1qhWcscMcZI5zuOBnkfp+fSzl5dImEs8ZCKwKhcEt/D345z+dcjdz/AGWM3EgRkU4wrZHJHPvj+lIZUuLu9uZGdrqVACd22UlR+GTVqyv1W1uopLom72/KpXPHHJGcdz27Cor2SK4twq/u1n4Mu/5YznuPQ/15rPbTbrT50me8iuYZsrI0bbjwpIHXrx/OmJlKS8vZJnmVpLgwqd7xISqDnJz29c/rinySzraLZSWzxtIcOz5yVycjnoCCB+HvXS6Pew2OjXczgFYIR5kefkkbaRtOOMMWX3/SoZ/DOpXFgb9tWhkaKJnMLrjAUZ2gk5//AFigRnadawRadcxRRyRyPKqoRkoAfvE9Txt9O/0rL1LzJ5Cg/cw4VZlViu4r26HrjP1NXNN1yPSop0a3eQXDBt4k2+Xx9DnG78a0NPntJ71HjAnmlJkwoIEBY4UeuRnnj+LjpSHcraRYz6zp5trHa8cchYxHLsADwvPPRhyPy6131ltESKqmNQNoTGNuOMY9sVyvhbXoD4klZ5/LtbqQbJnIjUsAB2xnkIMkdM8886UU3iO7luNSBsmiZmlNru+ZFB55A5I7/Q0MaOmCkqdvP4VNbLtRckDj1rnJdSlxwZ4nHXZhh+Wf6VDJqszQYur4xxkc8EEj/gIzUtFXOWm0e6XGOBnuCM1BFoszXEpuWZE2kK0QL84x2HSpIZ5rcFUmlVW6hWYZ+uK6mSz+6sblAP7zsc8d8EUyTjpNHFu6ETyP8u45gK4PpyfpSfZ3fCM42Bs4HT8jW5rzm10y5YMm8Mio6k5yc5HJPOATmuXTzI23l3KE5yWyDn8aoRqRXxtWjiKwTo74InXco/LB71t3GlwMxV7CBgozuiiHU9Rgv14FcfPb3d3expZRTTbULlYoyxHfp+Fddoc+pPGyahbXUbliR5kBQY46cD3oBCwaBZ+akhhQ8ZZGDoRkfL/F9Qf/AKxrQfTIls/3VrbwzI/yNGMEjIPXk/X8anlW0mSNppYoRE2QZX2qCPqfaltNMv5rTa01pKC7yFopeCrMThTgdmpXGVoNYW58i2bzI0huniZlJJJwVXkcjJbj6VQ8RxwiEyGfDSrt+YZIOMZ9DVPTL6HTbW8S7QtMWVTGepcbsj86zNRa5ulkvZ8nYMHaflj9F9u3Xk0wuWvD8Nxc3X2GxjlmlKtIdygAKPp9QB7102v/AGu30QTrbxxJOyo8hGC4IOdowM8Aj2rgWmljty0Ujp9oBR9rEb1JyFPqOBx7Vb1DWr+8sLDT5rhpI7OMpEuOcZ7n2GAO2FH4grkJuEtdRDSHKmWIkHpkcA/kTz716X4buYrqxmuVis5uGeNWKq7FwBtIwNucBcnPXpXmMF45tLkTMVfKdAM9ev6D8qka8FnaxRRvcTeaMi3MjCIZ4UAdTjHc+g7cjQG7JZ6De38iXKy21uxdGQSYMZAK4Xah+6cEZPOOetUr7w3Yo7w2WuQRhhy1wQhIPQYBJ9jx/hUlrNJdxXCWumxiys4maWWL7zHpvweepzj046KSal/4e1OSaJZLclCCpYHgAkdfUdaAEOj3OmW0E0rLNbrG8Qa2YyL94tk8ccdv9nnjNd/4dmkt9EvNSNmqCKB7pMxjADxq3JB6nC8A55HSubhtH0/SBZqbpY7qTa2Byig88jrkeoHXHPGLhiii0k6ckrsmo3kULN/dy4JB9MDOO/PfrSY0ZsniSaLcPJ3YJw33g3I5HQ9M1LBq9vqy/Yi8dtNINiPKTgsexOOMjvWloPhC5sijR31vd2sjhJEkgyFBYKGXJPOSMjjv6VparoljapHCmkQfaXmjgw6EI27cA2VfuV6HGKlsZ5lBcTjcRK2AccjP86tXWr386EPdykEY2qdoI+grTtdI+3bVOlz2oxkPG2Fx64kPJ+jCquseHX0poWMqTJNkJtBVh/vDGPyJoQEUyoulWMcnGd8xXPBycDP4Ln8apG4QbkUEJ7dM1Z1lgJXjQ8RgRL/wEAf0NYjSOOMdetWiTV0TULiPWIo7e6mgVwwfy2I3HB64+grtoNd1S32KbiOdV7SqDu/EYNecx3bW8kN3GFLxnBDdCccH8v5V0Gn66l3uUwMpRC7bGDYA79qAudsPFCyD/SdLjLZ6xNgY+h/xqQ32gXGHkjMbR/MDLHwD7EZrlrbXLKZQq3aA9cP8uPxNX7c+d1wV2lgRyDgGlYZrjw9pviCFYkvYcsS6bGwRnuAe9Pg8A3WnAWoK3Nq+7zt6/M6nJ5wcE5x+ArjfDQEiXiuD8shx/s+1dFbXeo2qfuL+dI+uwsSp+oNAF7S9CtdPsEhutB8+SIEZZUcsQBzuPY5PUZ68YxXN3+gyXGoXc0WkNbIz5jjUjKjvzwMZ6DHHSui/4SjVHCicw3G322kflx+lTQeIIHb/AEu0mXPePB/ligDzeU3+kmUXVjIkcyhC7qduVzxx6k5qZtQgtNW00mCBPsbQs5HIJXG7OPfNesRWcGoQxvC8yiT7okjI3cZ49vfpVTVPDejwQyXOpQW+7btYuVVsNx1wT69Dzg00wscV4f8At+ieGmvQmY71iWcDkAZAB9gQOfes/Q7d57+3ijnmRZJQrLHIVyPrmtXVNRuIkuLO1gSOFYSIo4vmRVC+nY5Az/hWDp+otoZhvbiRJJoyWVCOCe2cUCPUns7O08qK4ju4iIGlaRZyECoF3E4Oep/+vWQB/b9vaXENpIxhJlVJXG18fLwwznDMuQeePXg5/hrxBqup2OoX19dgsojghOwAJuYu2e33UA/Ad81Vu/E1zpNwJEuUYwhmWKRQVdGO5tm3uSOQemMjGATIzpJtUfRPDH2iJg08zQ7XmYkGXIY9f90+nr3wMxNb1W40u3ubpTeSPO7s6gHYqBQh4GPvM/p0x1rQvJ4tRtUM8MZXzGBjkXcCVOAcHPb9MCsq7uobC1gWCMqkSbto4G1yzHj2DnHuKllGzDCiYYxkn+8/WsTxLc2EssC/aI3ntpC7InO1QpJyfqB+daaSBmXJLHPUnNcPryPHrF4Yid0jFSMYyDjIpoRlzv5rFiT83P1qrIo/ukmrnlHOG5B4pGHPIBFUmIoi3LE5VgDWno9tFDZ6lcSOVURCHgZ++eeMjsKgCgnOcd8Vbnxb6DGh4+0XDPkeijH8yaYrGYiqBwO9MRpY5SIpni38MyNjIoMoRSeMevpSxjeyuwAQfxHoaYGjodxc6Vei3iaOSOc5fIzgKCc8GtiPxhbpZw3F5ZyoJmZU8tg2cYyecetZFpsi07VL0HcsNuYwVPRnIUH+dVNdVbSHTLLIzFaq8gHUO/Jz+GKAOytde0a94ivokPHyynYf/Huv4Vsx7HC8Blx/CR09q8fFs5XzQuI8gbiCPyq5Hez2AJtrmWPnPyMRz6kd6QXPomOaxtNHtJ794Y0WJFDTEDkqMAepPp3ri/G1/ZxaUiwqzLqV4ZU2pg7Y1CnBI+U89evJ46154usanLqdvfajcLfGAGIRSEARcbcYOFHrxWx4xv8AbqemWYk5tbRDJGOiSuS7Y+oK/lSsO5VbUUtGPnEgi2mjQjPO+NlA/WsFbJ7khpGKk/d5B4zz+nNdBJaRXun2l6srbBIySxlQQJAcqfoVOMeoJ71V1CWO2h8uPgEbzznmqJNOC4+x+HbKIyLHBeXUsrMMfL5aqqg5zwSW/nWRc2LyyEROk6kbt6EYUZ5HHHUitS5lt4rGwgcENFaqGB7Mcsf/AEKsiRgCWiABI2njqD/n9Kko6W51vzlKIfUjnjJxx+n61Vm1GPneS2eAqjJNYDR3G3CSMcnkGrkYZcDHJqWO53EL8qSB24JrntZjJ1O4JA6gj8hXqo8B6aCD9oveP9tf/iarXPw10m5lad7rUAz8nDpjgY/u+1LmQ2jy2wsYppGaYAIo7njNV5rKNJWMWSo6c5r1j/hWOkKu37XqBB6/On/xFIfhlo4XaLm/A/30/wDiaOdCszx+WBBISDkY9aW9lhlgt4Y23rFHhgM/KxOT/SvW/wDhVuiOMtPfE+u9M/8AoNQP8H9CYkpeapFk5+SZeD/3zVc6CzPHDZ71y+VTvkc//W/z0qleiO3QCGEDcchiM/lXuafCLSYm/wCP+9kyOsmwn8woqGf4P2MykpqdzHn/AGAf6impCseVWFkD4ZtLSXIl1TUV27D96NMA59gWzVfxBGNT8T3z7VWMS+X8h6qoCj8SFr2JfhbFBc6XLHqjiOwVgkZhB3M3Vic/T8q568+DLtOsbeICRICT/omPXr8/NHMg5Tz/AFC9g/s/7LHjcCFAHO0DHf8ACsdSGIDHCk8mvV5fgWfLDjxAoIBP/Hljpx2k9qaPgPuYD/hIRg/9OX/2yjmQuU43T/D6X95bSLuIlnU46gqW6/iOaqeIb5tS8UahcB0kHnGNHXoyL8qn8lFewaN8MPsUsUq6tuEQ+Vfs+B04/jrGg+Ay2xLHxBvLcD/Q8Y/8fp3Cx55p9+ywXFkyKodN0e3J+deRx6kbh+NUpNSsrm1fzEdbjcApzxt9/wBa9Om+Br4JXxFtIPBFn/8AbKzZfgckAJOulsdvsmP/AGei4WOFmvmupmfOd2Av07fpSxoowWYMR+n0FdfJ8MhZAAaqW4/54Y/9mqq3hL7OCTe7sf8ATLH/ALNSYzHiBcgAZJ6Ad69Q8EeBBZ+XqerIGuBzDbsMiL/ab/a9B2+vRfh54SsobZdWlPn3DEiPcuFjwSMgevHWu4VM556VlJlpH//Z" alt="Derslikte Sıralar ve Öğrenciler"></td>
+          <td><strong>Derslikte Sıralar ve Öğrenciler</strong><br><span class="muted">f028</span></td>
+          <td>17 · Örnek Sınıf</td>
+          <td class="num">183.6°</td>
+          <td class="num">11.1°</td>
+          <td class="num">53.5°</td>
+        </tr>
+        
+        <tr>
+          <td><img class="thumb" src="data:image/jpeg;base64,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" alt="Tiyatro Kulübü, 1960&#x27;lar"></td>
+          <td><strong>Tiyatro Kulübü, 1960&#x27;lar</strong><br><span class="muted">f020</span></td>
+          <td>43 · Konferans Salonu</td>
+          <td class="num">172.2°</td>
+          <td class="num">2.4°</td>
+          <td class="num">43.9°</td>
+        </tr>
+        
+        <tr>
+          <td><img class="thumb" src="data:image/jpeg;base64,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" alt="Yemekhane, Ana Bina ve Tören Alanı"></td>
+          <td><strong>Yemekhane, Ana Bina ve Tören Alanı</strong><br><span class="muted">f090</span></td>
+          <td>42 · Tören Alanı</td>
+          <td class="num">205.0°</td>
+          <td class="num">3.4°</td>
+          <td class="num">24.1°</td>
+        </tr>
+        
+  </table>
+  <p>Toplam konum kapsaması <strong>17/44 = 38,6%</strong>.
+  Açı kaydedilen 3 fotoğrafla ortalama açısal kapsama 44 konum üzerinden
+  <strong>0,8%</strong>; yalnızca açılı konumlar üzerinden
+  <strong>11,2%</strong>. Bu düşük değer, henüz yalnızca üç açının işaretlendiğini
+  gösterir; araç hazır, kalan fotoğraflar işaretlendikçe yükselecek.</p>
+
+  <h2>4. Bulgular ve öneri</h2>
+  <ul>
+    <li><strong>Otomatik açı bulma bu arşivde tek başına kullanılamaz.</strong> SIFT/ORB/CLAHE/MAGSAC
+      varyantlarının hiçbiri doğrulanmış sonuç üretmedi. Yüksek ham inlier, doğru eşleşme anlamına gelmiyor.</li>
+    <li><strong>Manuel açı kaydı güvenilir.</strong> Panoramayı doğru yöne çevirip <strong>A</strong> ile
+      kaydetmek, öğretmenin “açı tespit edilebilir mi?” sorusuna pratik ve doğrulanabilir bir cevap veriyor.</li>
+    <li><strong>Kapsama ölçülebilir.</strong> Konum kapsaması 17/44; açısal kapsama için önce açıların
+      işaretlenmesi gerekiyor. Aynı yöne bakan fotoğraflar birleşimde tekrar sayılmaz.</li>
+    <li><strong>Veri bir vaka çalışması için yeterli.</strong> 15–25 sahne çifti, manuel ground truth ve
+      otomatik karşılaştırma ile anlamlı bir teknik bulgu üretir; tam otomatik ürün iddiası için yeterli değil.</li>
+    <li><strong>Değişim yüzdesi ayrı bir iştir.</strong> Ham piksel farkı geçerli değil; bina/bitki/gökyüzü
+      maskeleri veya manuel işaretleme gerekir. Bina durumu (yıkılmış / kullanım dışı / faal) manuel etiket
+      alanıdır ve bu raporda yoktur.</li>
+  </ul>
+
+  <h3>Yeniden üretim</h3>
+  <p class="small"><span class="mono">pnpm align:photos</span> otomatik deneyi,
+  <span class="mono">pnpm coverage:report</span> kapsama raporunu üretir. Açılar
+  <strong>/etiketle</strong> ekranında işaretlenir. Ayrıntılı notlar:
+  <span class="mono">docs/aci-ve-kapsama.md</span>,
+  <span class="mono">docs/hizalama-sonuclari.md</span>,
+  <span class="mono">docs/kapsama.md</span>.</p>
+
+  <div class="footer-note">
+    Bu bir ön bulgu raporudur; otomatik eşleştirme sonuçları üretim için değil, yöntem karşılaştırması için
+    üretilmiştir. Arşiv fotoğraflarının hakları ve yayın izni ayrıca değerlendirilmelidir.
+  </div>
+</body>
+</html>

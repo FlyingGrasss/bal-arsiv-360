@@ -1,0 +1,247 @@
+{
+  "generatedAt": "2026-12-12",
+  "pairs": [
+    {
+      "photoId": "f020",
+      "title": "Tiyatro Kulübü, 1960'lar",
+      "panoramaId": 45,
+      "methods": {
+        "sift": {
+          "valid": false,
+          "yaw": 240.0,
+          "inliers": 11,
+          "matches": 25,
+          "ratio": 0.44,
+          "quadrants": 3,
+          "span": 25.4,
+          "area": 0.0,
+          "oldX": 794.1,
+          "oldY": 462.9
+        },
+        "sift-clahe": {
+          "valid": false,
+          "yaw": 150.0,
+          "inliers": 21,
+          "matches": 63,
+          "ratio": 0.333,
+          "quadrants": 4,
+          "span": 0.1,
+          "area": 0.0,
+          "oldX": 908.0,
+          "oldY": 406.0
+        },
+        "sift-magsac": {
+          "valid": false,
+          "yaw": 240.0,
+          "inliers": 11,
+          "matches": 25,
+          "ratio": 0.44,
+          "quadrants": 3,
+          "span": 25.4,
+          "area": 0.0,
+          "oldX": 794.1,
+          "oldY": 462.9
+        },
+        "orb": {
+          "valid": false,
+          "reason": "no match"
+        }
+      }
+    },
+    {
+      "photoId": "f028",
+      "title": "Derslikte Sıralar ve Öğrenciler",
+      "panoramaId": 19,
+      "methods": {
+        "sift": {
+          "valid": false,
+          "yaw": 30.0,
+          "inliers": 79,
+          "matches": 113,
+          "ratio": 0.699,
+          "quadrants": 4,
+          "span": 6.2,
+          "area": 0.0,
+          "oldX": 953.4,
+          "oldY": 517.9
+        },
+        "sift-clahe": {
+          "valid": false,
+          "yaw": 30.0,
+          "inliers": 120,
+          "matches": 155,
+          "ratio": 0.774,
+          "quadrants": 4,
+          "span": 0.4,
+          "area": 0.0,
+          "oldX": 1000.7,
+          "oldY": 552.1
+        },
+        "sift-magsac": {
+          "valid": false,
+          "yaw": 30.0,
+          "inliers": 79,
+          "matches": 113,
+          "ratio": 0.699,
+          "quadrants": 4,
+          "span": 6.2,
+          "area": 0.0,
+          "oldX": 953.4,
+          "oldY": 517.9
+        },
+        "orb": {
+          "valid": false,
+          "reason": "no match"
+        }
+      }
+    },
+    {
+      "photoId": "f090",
+      "title": "Yemekhane, Ana Bina ve Tören Alanı",
+      "panoramaId": 44,
+      "methods": {
+        "sift": {
+          "valid": false,
+          "yaw": 180.0,
+          "inliers": 27,
+          "matches": 70,
+          "ratio": 0.386,
+          "quadrants": 3,
+          "span": 2.4,
+          "area": 0.0,
+          "oldX": 609.3,
+          "oldY": 253.2
+        },
+        "sift-clahe": {
+          "valid": false,
+          "yaw": 180.0,
+          "inliers": 21,
+          "matches": 51,
+          "ratio": 0.412,
+          "quadrants": 4,
+          "span": 0.0,
+          "area": 0.0,
+          "oldX": 1333.3,
+          "oldY": 781.7
+        },
+        "sift-magsac": {
+          "valid": false,
+          "yaw": 180.0,
+          "inliers": 27,
+          "matches": 70,
+          "ratio": 0.386,
+          "quadrants": 3,
+          "span": 2.4,
+          "area": 0.0,
+          "oldX": 609.3,
+          "oldY": 253.2
+        },
+        "orb": {
+          "valid": false,
+          "reason": "no match"
+        }
+      }
+    },
+    {
+      "photoId": "f021",
+      "title": "Voleybol Takımı, 1983–84",
+      "panoramaId": 42,
+      "methods": {
+        "sift": {
+          "valid": false,
+          "reason": "no match"
+        },
+        "sift-clahe": {
+          "valid": false,
+          "reason": "no match"
+        },
+        "sift-magsac": {
+          "valid": false,
+          "reason": "no match"
+        },
+        "orb": {
+          "valid": false,
+          "reason": "no match"
+        }
+      }
+    },
+    {
+      "photoId": "f083",
+      "title": "Kampüs Yolu",
+      "panoramaId": 11,
+      "methods": {
+        "sift": {
+          "valid": false,
+          "yaw": 120.0,
+          "inliers": 16,
+          "matches": 30,
+          "ratio": 0.533,
+          "quadrants": 2,
+          "span": 76.4,
+          "area": 0.001,
+          "oldX": 437.0,
+          "oldY": 662.0
+        },
+        "sift-clahe": {
+          "valid": false,
+          "reason": "no match"
+        },
+        "sift-magsac": {
+          "valid": false,
+          "yaw": 120.0,
+          "inliers": 16,
+          "matches": 30,
+          "ratio": 0.533,
+          "quadrants": 2,
+          "span": 76.4,
+          "area": 0.001,
+          "oldX": 437.0,
+          "oldY": 662.0
+        },
+        "orb": {
+          "valid": false,
+          "reason": "no match"
+        }
+      }
+    },
+    {
+      "photoId": "f074",
+      "title": "Ana Bina Girişi",
+      "panoramaId": 1,
+      "methods": {
+        "sift": {
+          "valid": false,
+          "yaw": 150.0,
+          "inliers": 16,
+          "matches": 46,
+          "ratio": 0.348,
+          "quadrants": 3,
+          "span": 1.3,
+          "area": 0.0,
+          "oldX": 646.1,
+          "oldY": 300.8
+        },
+        "sift-clahe": {
+          "valid": false,
+          "reason": "no match"
+        },
+        "sift-magsac": {
+          "valid": false,
+          "yaw": 150.0,
+          "inliers": 16,
+          "matches": 46,
+          "ratio": 0.348,
+          "quadrants": 3,
+          "span": 1.3,
+          "area": 0.0,
+          "oldX": 646.1,
+          "oldY": 300.8
+        },
+        "orb": {
+          "valid": false,
+          "reason": "no match"
+        }
+      }
+    }
+  ]
+}

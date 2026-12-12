@@ -90,3 +90,9 @@ docs/                    arşiv notları
 - `pnpm align:photos` — deneysel SIFT otomatik hizalama; çıktı `docs/hizalama-sonuclari.md`.
   Mevcut arşivde otomatik sonuçlar güvenilir değil; ground truth manuel kayıttır.
 - Ayrıntılar: `docs/aci-ve-kapsama.md`.
+
+## Rapor
+
+- `docs/rapor.pdf` — 3 sayfalık ön bulgu raporu; kopyası `public/rapor.pdf` altında.
+- `pnpm benchmark:matchers` — SIFT/CLAHE/MAGSAC/ORB karşılaştırması.
+- `python scripts/build_report.py` — `docs/rapor.html` üretir; PDF Playwright ile basılır.

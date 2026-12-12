@@ -14,7 +14,9 @@
     "coverage:report": "python scripts/coverage_report.py",
     "ai360:preview": "python scripts/ai360.py --skip-generate",
     "ai360:build": "python scripts/ai360.py",
-    "check": "pnpm typecheck && pnpm lint && pnpm build"
+    "check": "pnpm typecheck && pnpm lint && pnpm build",
+    "benchmark:matchers": "python scripts/benchmark_matchers.py",
+    "report:html": "python scripts/build_report.py"
   },
   "dependencies": {
     "@react-three/drei": "10.7.7",
