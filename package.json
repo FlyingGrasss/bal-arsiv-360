@@ -16,7 +16,8 @@
     "ai360:build": "python scripts/ai360.py",
     "check": "pnpm typecheck && pnpm lint && pnpm build",
     "benchmark:matchers": "python scripts/benchmark_matchers.py",
-    "report:html": "python scripts/build_report.py"
+    "report:html": "python scripts/build_report.py",
+    "surface:anchor": "python scripts/run_surface_anchor.py"
   },
   "dependencies": {
     "@react-three/drei": "10.7.7",

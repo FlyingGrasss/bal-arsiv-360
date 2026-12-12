@@ -70,6 +70,7 @@ def main() -> None:
     auto = read_json("content/photo-alignments.json")
     benchmark = read_json("content/matcher-benchmark.json")
     deep = read_json("content/deep-results.json")
+    surface = read_json("content/surface-anchor.json")
     locs = locations()
 
     kinds = {}
@@ -184,18 +185,23 @@ def main() -> None:
         for a, b in zip(left, right)
     )
 
-    overlay_figures = "".join(
+    surface_figures = "".join(
         f"""
         <figure>
-          <img src="{image_data(ROOT / 'docs' / 'manual-previews' / filename)}" alt="{html.escape(caption)}">
-          <figcaption>{caption}</figcaption>
+          <img src="{image_data(ROOT / row['overlay'])}" alt="{html.escape(row['photoId'])}">
+          <figcaption><strong>{row['photoId']}</strong> · {html.escape(row['locationName'])}<br>
+          {html.escape(row['note'])}</figcaption>
         </figure>
         """
-        for filename, caption in [
-            ("derslik.jpg", "Derslik: duvar yüzeyine dört köşe homografisi"),
-            ("tiyatro.jpg", "Konferans Salonu: baskı düzlemi"),
-            ("toren.jpg", "Tören Alanı: açık alan düzlemi"),
-        ]
+        for row in surface["samples"]
+    )
+
+    surface_rows = "".join(
+        f"<tr><td>{row['photoId']}</td><td class=\"num\">{row['seed'][0]}, {row['seed'][1]}</td>"
+        f"<td class=\"num\">{row['axes']['horizontal']:.0f}° / {row['axes']['vertical']:.0f}°</td>"
+        f"<td class=\"num\">{row['widthRatio']:.2f}</td><td class=\"num\">{row['score']:.3f}</td>"
+        f"<td>{html.escape(row['note'])}</td></tr>"
+        for row in surface["samples"]
     )
 
     comparison = image_data(ROOT / "docs" / "figures" / "f090-karsilastirma.jpg")
@@ -209,10 +215,10 @@ def main() -> None:
 <style>
   @page {{ size: A4; margin: 15mm 14mm 17mm 14mm; }}
   * {{ box-sizing: border-box; }}
-  body {{ font-family: "Segoe UI", Arial, sans-serif; color: #1b1b1b; font-size: 9.9pt; line-height: 1.45; margin: 0; }}
+  body {{ font-family: "Segoe UI", Arial, sans-serif; color: #1b1b1b; font-size: 9.6pt; line-height: 1.42; margin: 0; }}
   h1, h2, h3 {{ font-family: Georgia, "Times New Roman", serif; color: #4a1520; margin: 0 0 5px; }}
   h1 {{ font-size: 23pt; line-height: 1.12; }}
-  h2 {{ font-size: 14pt; margin-top: 15px; padding-bottom: 3px; border-bottom: 1px solid #d8ccc9; }}
+  h2 {{ font-size: 14pt; margin-top: 13px; padding-bottom: 3px; border-bottom: 1px solid #d8ccc9; }}
   h3 {{ font-size: 10.8pt; margin-top: 10px; }}
   p {{ margin: 5px 0; }}
   .muted {{ color: #726b66; }}
@@ -270,8 +276,8 @@ def main() -> None:
     <strong>Kısa sonuç.</strong> Otomatik özellik eşleştirme bu arşivde güvenilir açı üretmedi:
     SIFT, ORB, CLAHE, MAGSAC, LoFTR ve DISK+LightGlue ile 33 fotoğrafın tamamı düşük güven verdi.
     Bunun nedeni yalnızca görüntü farkı değil; arşiv fotoğraflarının çoğu sahnenin görünümü değil,
-    duvara asılmış bir baskı. Doğru model <strong>dört köşe düzlem homografisidir</strong>; üç örnekte
-    fotoğraf panoramaya bu yöntemle oturtuldu.
+    duvara asılmış bir baskı. Doğru model <strong>yüzey düzlemi homografisidir</strong>; dört köşe
+    baseline'ı üç örnekte, tek tıkla yüzey önerisi iki baskı örneğinde çalıştı.
   </div>
 
   <h2>1. İki tür yerleştirme problemi</h2>
@@ -283,7 +289,7 @@ def main() -> None:
   <table>
     <tr><th>Tür</th><th>Örnek</th><th>Doğru model</th><th>Bu raporda</th></tr>
     <tr><td>Sahne görünümü</td><td>f090 · Tören Alanı</td><td>Kamera pozu + homografi</td><td>Otomatik 0/33; görünüm artık aynı değil</td></tr>
-    <tr><td>Duvarda baskı</td><td>f028 · Örnek Sınıf</td><td>Dört köşe düzlem homografisi</td><td>3/3 görsel oturtma</td></tr>
+    <tr><td>Duvarda baskı</td><td>f028 · Örnek Sınıf</td><td>Düzlem homografisi (4 köşe / tek tık)</td><td>3/3 dört köşe; 2/2 tek tık</td></tr>
     <tr><td>Panel / logo / tarama</td><td>23 panel, 8 logo, 2 tarama</td><td>Galeri; 3B yerleştirme yok</td><td>Kapsam dışı</td></tr>
   </table>
 
@@ -340,24 +346,36 @@ def main() -> None:
     görünüm (sağ, yaw 240°). Bina ölçeği, cephe ve çevre dokusu değişmiş; görünür alan değişimi büyük.</figcaption>
   </figure>
 
-  <h2>4. Çalışan yöntem: dört köşe homografisi</h2>
-  <p>Fotoğrafın yerleştirileceği yüzeyde dört köşe işaretlenir; bu dört nokta fotoğrafın dört köşesine
-  eşlenir. Tek bir düzlem varsayımıyla perspektif dönüşümü hesaplanır, fotoğraf yüzeye oturtulur.
-  Yöntem otomatik değildir; fotoğraf başına dört tıklama ve yaklaşık 1–2 dakika gerekir.</p>
-  <div class="three">{overlay_figures}</div>
-  <p class="small muted">Şekil 2–4, prototipte dört köşe ile yerleştirilmiş üç örnektir. Derslik ve
-  konferans salonu iç mekân, tören alanı açık alan. Bu örneklerde köşeler gerçek yüzey sınırlarına tam
-  oturmadığı için baskı yer yer havada duruyor; yöntemin doğru sonucu, köşeler duvar/pano/cephe
-  sınırlarına denk getirildiğinde alınır. Dört köşe, bu yüzeyi sabitlediği için açı kaydından daha
-  güvenilirdir.</p>
+  <h2>4. Yüzeye oturtma: dört köşeden tek tıkla öneriye</h2>
+  <p><strong>4.1 Dört köşe (baseline).</strong> Fotoğrafın yerleştirileceği yüzeyde dört köşe
+  işaretlenir; bu dört nokta fotoğrafın dört köşesine eşlenir. Tek düzlem varsayımıyla perspektif
+  dönüşümü hesaplanır. Yöntem güvenilir ama tamamen manueldir: fotoğraf başına dört tıklama ve
+  yaklaşık 1–2 dakika gerekir.</p>
+
+  <p><strong>4.2 Tek tıkla yüzey önerisi (prototip).</strong> Yeni yöntem, dört kör tıklamayı bir
+  tohum noktasına indiriyor. Kullanıcı baskının geleceği yüzeye bir kez tıklar. Prototip, çevredeki
+  çizgi parçalarından (LSD) yerel yatay/düşey eksenleri çıkarır, fotoğrafın en-boy oranında bir
+  dörtgen kurar, 0,24–0,58 arası ölçekleri dener ve kenar desteği/alan/oran ile en iyi adayı seçer.
+  Kenarları yakındaki paralel çizgilere oturtma adımı hazırdır; bu üç örnekte güvenli eşleşme
+  bulamadığı için devreye girmedi. Sonuç homografi ile yüzeye bindirilir; kullanıcı onaylar veya bir
+  köşeyi sürükler.</p>
+
+  <div class="three">{surface_figures}</div>
+  <p class="small muted">Şekil 2–4: tek tohum noktasıyla yerleşim. f028/f020 baskı yüzeyi; f090
+  görünüm olduğu için düzlem modeli afiş etkisi veriyor. Yöntem yüzey baskısına uygulanmalı.</p>
+
+  <table class="tight small">
+    <tr><th>Foto</th><th class="num">Tohum (x,y)</th><th class="num">Eksen (yat/dik)</th>
+    <th class="num">Ölçek</th><th class="num">Skor</th><th>Sonuç</th></tr>
+    {surface_rows}
+  </table>
 
   <ul>
-    <li><strong>Güçlü yanı:</strong> düzlem üzerinde doğru perspektif; otomatik eşleştirmenin
-      çözemediği duvar baskılarında çalışıyor.</li>
-    <li><strong>Sınırı:</strong> yüzey görünmüyorsa veya fotoğraf birden fazla düzlemi kapsıyorsa
-      tek homografi yetmez; parça parça yerleştirme gerekir.</li>
-    <li><strong>Ölçek:</strong> 15–25 sahne çifti için yaklaşık 30–60 dakika; otomatik ön yerleşim
-      ile bu süre kısalabilir.</li>
+    <li><strong>Kazanç:</strong> dört köşe yerine bir tıklama; eksenler ve ölçek görüntüden geliyor.</li>
+    <li><strong>Sınır:</strong> düz yüzey yoksa veya fotoğraf bir görünümse model yanlış; o durumda
+      kamera pozu ya da then/now karşılaştırması gerekir.</li>
+    <li><strong>Sonraki adım:</strong> kenar oturtmayı agresifleştirmek ve köşe sürükleme arayüzünü
+      eklemek; 15–25 baskıda ölçmek.</li>
   </ul>
 
   <h2>5. Kapsama, değişim ve durum</h2>
@@ -394,25 +412,19 @@ def main() -> None:
   <table>
     <tr><th>Fotoğraf türü</th><th>Yöntem</th><th>Durum</th></tr>
     <tr><td>Sahne görünümü</td><td>SIFT/LoFTR aday + manuel doğrulama</td><td>0/33 otomatik</td></tr>
-    <tr><td>Duvarda baskı</td><td>Dört köşe homografisi</td><td>3/3 görsel</td></tr>
+    <tr><td>Duvarda baskı</td><td>Tek tıkla yüzey önerisi; dört köşe fallback</td><td>2/2 baskı örneği</td></tr>
     <tr><td>Panel / logo / tarama</td><td>Galeri; 3B yerleştirme yok</td><td>Kapsam dışı</td></tr>
   </table>
   <ul>
     <li><strong>Otomatik eşleştirme tek başına ürün için kullanılmamalı.</strong> Aday üretmek için
       kullanılabilir; karar için manuel doğrulama gerekir.</li>
-    <li><strong>Ana yöntem dört köşe homografisi olmalı.</strong> 15–25 sahne çifti için ölçeklenebilir
-      ve görsel olarak doğrulanabilir.</li>
+    <li><strong>Ana yöntem yüzeye oturtma olmalı.</strong> Tek tıkla öneri iki baskıda çalıştı; dört
+      köşe, yüzey belirsizken fallback olarak kalmalı.</li>
     <li><strong>Değişim ve durum ayrı etiketlenmeli.</strong> Görünür alan değişimi için bina/bitki/
       gökyüzü maskeleri; durum için faal/kullanım dışı/yıkılmış alanı gerekir.</li>
     <li><strong>Zaman çizelgesi:</strong> iş 25–28 Aralık'ta tamamlanmalı; TÜBİTAK başvurusu
       4 Ocak 17:30. Bu rapor ön bulgudur, nihai teslim değildir.</li>
   </ul>
-
-  <h3>Ek: fotoğrafı olan 17 konum</h3>
-  <table class="tight small">
-    <tr><th>Konum</th><th class="num">Foto</th><th>Konum</th><th class="num">Foto</th></tr>
-    {compact_rows}
-  </table>
 
   <h3>Yeniden üretim</h3>
   <p class="small"><span class="mono">pnpm align:photos</span> otomatik deneyi,

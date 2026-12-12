@@ -93,6 +93,9 @@ docs/                    arşiv notları
 
 ## Rapor
 
+- pnpm surface:anchor — tek tohum noktasıyla yüzeye oturtma prototipi; çıktı docs/surface-anchor/.
+- docs/yuzeye-oturtma.md — yöntem, üç örnek ve sınırlar.
+
 - `docs/rapor.pdf` — 3 sayfalık ön bulgu raporu; kopyası `public/rapor.pdf` altında.
 - `pnpm benchmark:matchers` — SIFT/CLAHE/MAGSAC/ORB karşılaştırması.
 - `python scripts/build_report.py` — `docs/rapor.html` üretir; PDF Playwright ile basılır.
