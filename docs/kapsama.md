@@ -1,16 +1,16 @@
 # Kapsama Raporu
 
-Üretim: 2026-12-12T17:25:36
+Üretim: 2026-12-12T17:46:59
 
 ## Özet
 
 - Toplam katalog: **90** fotoğraf
 - Konuma atanmış: **33**
 - En az bir fotoğrafı olan konum: **17 / 44** (38.6%)
-- Açısı kaydedilmiş fotoğraf: **0**
-- Açısı olan konum: **0 / 44**
-- 44 konum üzerinden ortalama açısal kapsama: **0.0%**
-- Açısı olan konumlar üzerinden ortalama kapsama: **0.0%**
+- Açısı kaydedilmiş fotoğraf: **3**
+- Açısı olan konum: **3 / 44**
+- 44 konum üzerinden ortalama açısal kapsama: **0.8%**
+- Açısı olan konumlar üzerinden ortalama kapsama: **11.2%**
 
 ## Konumlar
 
@@ -21,7 +21,7 @@
 | 5 · B Blok Önü | 1 | 0 | — |
 | 10 · Dörtyol | 1 | 0 | — |
 | 15 · A Blok Öğretmen Girişi | 2 | 0 | — |
-| 17 · Örnek Sınıf | 1 | 0 | — |
+| 17 · Örnek Sınıf | 1 | 1 | 14.9% |
 | 20 · Koru (C Blok Yanı) | 1 | 0 | — |
 | 22 · BALEV Merdiven Önü | 1 | 0 | — |
 | 24 · BALEV Yanı | 1 | 0 | — |
@@ -31,8 +31,8 @@
 | 33 · G Blok Arkası | 2 | 0 | — |
 | 39 · A Blok Önü | 2 | 0 | — |
 | 40 · Spor Sahası | 2 | 0 | — |
-| 42 · Tören Alanı | 3 | 0 | — |
-| 43 · Konferans Salonu | 4 | 0 | — |
+| 42 · Tören Alanı | 3 | 1 | 6.7% |
+| 43 · Konferans Salonu | 4 | 1 | 12.2% |
 
 ## Yöntem ve sınırlar
 
