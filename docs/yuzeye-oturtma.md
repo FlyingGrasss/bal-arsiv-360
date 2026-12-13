@@ -23,10 +23,24 @@ Kod: `scripts/surface_anchor.py` (algoritma), `scripts/run_surface_anchor.py` (�
 | f028 | Sınıf duvarı | 450, 330 | 3° / 83° | 0,58 | 0,196 | Oturuyor |
 | f020 | Sahne arkası | 310, 370 | 179° / 90° | 0,58 | 0,264 | Oturuyor |
 | f090 | Bina görünümü | 230, 300 | 179° / 91° | 0,58 | 0,381 | Düzlem modeli sınırlı |
+| f011 | Koridor panosu | 340, 310 | 1° / 91° | 0,21 | 0,368 | Oturuyor |
+| f019 | Koridor panosu | 780, 310 | 1° / 91° | 0,21 | 0,239 | Oturuyor |
+| f012 | Sahne sol | 170, 370 | 179° / 90° | 0,21 | 0,030 | Oturuyor |
+| f017 | Sahne sağ | 830, 370 | 179° / 90° | 0,21 | 0,102 | Oturuyor |
 
-f028 ve f020 baskı yüzeyi olduğu için tek tıkla öneri kullanılabilir. f090 bir bina
-görünümüdür; düzlem modeli fotoğrafı afiş gibi gösterir. Bu fotoğraf için kamera pozu
-veya then/now karşılaştırması gerekir.
+f028, f020, f011, f019, f012 ve f017 baskı/sahne yüzeyi olduğu için tek tıkla öneri
+kullanılabilir. f090 bir bina görünümüdür; düzlem modeli fotoğrafı afiş gibi gösterir.
+Bu fotoğraf için kamera pozu veya then/now karşılaştırması gerekir.
+
+## Tur entegrasyonu
+
+Yedi yerleştirme `content/photo-placements.json` içinde dünya yönlerine çevrildi.
+`lib/photo-placements.ts` bunları `ArchivePhoto` kayıtlarına dönüştürür;
+`components/tour/VirtualTour.tsx` her konumda `StitchedPhoto` ile 3B sahneye basar.
+Fotoğrafa tıklamak arşiv galerisini açar. Konferans Salonu'nda f020 sahne arkasında,
+f012/f017 yan yüzeylerde görünür.
+
+Dönüşüm: `scripts/export_placements.py`; 2B dörtgen → kamera ışını → birim dünya yönü.
 
 ## Sınırlar
 

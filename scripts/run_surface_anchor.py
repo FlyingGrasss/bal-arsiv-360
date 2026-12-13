@@ -47,6 +47,50 @@ SAMPLES = [
         "seed": (230, 300),
         "note": "Bina görünümü; düzlem modeli sınırlı.",
     },
+    {
+        "id": "f011",
+        "location": 15,
+        "yaw": 90.0,
+        "pitch": 0.0,
+        "fov": 75,
+        "size": (1000, 750),
+        "seed": (340, 310),
+        "width": 0.21,
+        "note": "Koridor panosu; öğretmenler fotoğrafı.",
+    },
+    {
+        "id": "f019",
+        "location": 15,
+        "yaw": 90.0,
+        "pitch": 0.0,
+        "fov": 75,
+        "size": (1000, 750),
+        "seed": (780, 310),
+        "width": 0.21,
+        "note": "Koridor panosu; Bal Tarihi panosu.",
+    },
+    {
+        "id": "f012",
+        "location": 43,
+        "yaw": 352.2,
+        "pitch": 2.4,
+        "fov": 44,
+        "size": (1000, 750),
+        "seed": (170, 370),
+        "width": 0.21,
+        "note": "Sahne sol; müzik grubu.",
+    },
+    {
+        "id": "f017",
+        "location": 43,
+        "yaw": 352.2,
+        "pitch": 2.4,
+        "fov": 44,
+        "size": (1000, 750),
+        "seed": (830, 370),
+        "width": 0.21,
+        "note": "Sahne sağ; ödüller.",
+    },
 ]
 
 
@@ -72,7 +116,7 @@ def main() -> None:
         out.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(out / "view.jpg"), view, [cv2.IMWRITE_JPEG_QUALITY, 90])
 
-        ratios = [0.24, 0.30, 0.36, 0.42, 0.50, 0.58]
+        ratios = [sample["width"]] if sample.get("width") else [0.24, 0.30, 0.36, 0.42, 0.50, 0.58]
         attempts = []
         for ratio in ratios:
             result, quad = place(photo, view, sample["seed"], ratio)

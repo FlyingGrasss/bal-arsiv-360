@@ -23,6 +23,8 @@ import PanoramaZoom from '@/components/panorama/PanoramaZoom';
 import { useProgressivePanorama } from '@/components/panorama/useProgressivePanorama';
 import { ArchiveControls } from '@/components/tour/ArchiveControls';
 import { ArchiveGalleryModal } from '@/components/tour/ArchiveGalleryModal';
+import { StitchedPhoto } from '@/components/tour/StitchedPhoto';
+import { archivePlacements } from '@/lib/photo-placements';
 
 const DEFAULT_PANORAMA_ROTATION: [number, number, number] = [0, 0, 0];
 
@@ -369,6 +371,11 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
     [currentLocation],
   );
 
+  const locationPlacements = useMemo(
+    () => archivePlacements.filter(photo => photo.location === currentLocation && photo.stitched),
+    [currentLocation],
+  );
+
   useEffect(() => {
     // Warm the full-size archive images for this location so the gallery opens
     // without a several-second download when a thumbnail is clicked.
@@ -536,6 +543,19 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
           }}
         >
           <Panorama texture={texture} rotation={panoramaRotation} />
+
+          {locationPlacements.map(photo =>
+            photo.stitched ? (
+              <StitchedPhoto
+                key={photo.id}
+                photo={photo}
+                corners={photo.stitched.corners}
+                opacity={photo.stitched.opacity}
+                onSelect={() => setIsGalleryOpen(true)}
+              />
+            ) : null,
+          )}
+
           <PanoramaZoom
             controlsRef={orbitControlsRef}
             onPinchChange={handlePinchChange}

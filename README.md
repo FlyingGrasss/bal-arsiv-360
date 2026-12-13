@@ -79,7 +79,7 @@ docs/                    arşiv notları
 ## Notlar
 
 - Fotoğraf–konum eşleşmesi manueldir; `pnpm align:photos` deneysel bir otomatik aday üretir, mevcut arşivde güvenilir değildir.
-- Dört köşe 3B dikiş deneyi uygulamadan kaldırıldı; yalnızca normal galeri vardır.
+- Dört köşe ve tek tıkla yüzeye oturtma turda; ayrıca normal galeri vardır.
 - Yayın için kurum izni, görsel hakları ve kişisel veri incelemesi gerekir.
 
 ## Açı ve kapsama
@@ -96,6 +96,8 @@ docs/                    arşiv notları
 - pnpm surface:anchor — tek tohum noktasıyla yüzeye oturtma prototipi; çıktı docs/surface-anchor/.
 - docs/yuzeye-oturtma.md — yöntem, üç örnek ve sınırlar.
 
-- `docs/rapor.pdf` — 3 sayfalık ön bulgu raporu; kopyası `public/rapor.pdf` altında.
+- `docs/rapor.pdf` — 5 sayfalık ön bulgu raporu; kopyası `public/rapor.pdf` altında.
 - `pnpm benchmark:matchers` — SIFT/CLAHE/MAGSAC/ORB karşılaştırması.
 - `python scripts/build_report.py` — `docs/rapor.html` üretir; PDF Playwright ile basılır.
+- `pnpm status:report` — konum durumu ve değişim tablosu; çıktı `docs/degisim.md`.
+- `pnpm placements:export` — yüzeye oturtma dörtgenlerini 3B dünya yönlerine çevirir.

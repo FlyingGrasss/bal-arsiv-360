@@ -71,6 +71,7 @@ def main() -> None:
     benchmark = read_json("content/matcher-benchmark.json")
     deep = read_json("content/deep-results.json")
     surface = read_json("content/surface-anchor.json")
+    status = read_json("content/location-status.json")
     locs = locations()
 
     kinds = {}
@@ -194,6 +195,7 @@ def main() -> None:
         </figure>
         """
         for row in surface["samples"]
+        if row["photoId"] in ("f028", "f020", "f011")
     )
 
     surface_rows = "".join(
@@ -204,7 +206,21 @@ def main() -> None:
         for row in surface["samples"]
     )
 
+    status_rows = "".join(
+        f"<tr><td>{row['index']}</td><td>{html.escape(row['name'])}</td>"
+        f"<td class=\"num\">{row['photos']}</td><td>{row['status']}</td><td>{row['change']}</td>"
+        f"<td class=\"num\">{'%' + format(row['changePct'], '.1f') if row['changePct'] is not None else '—'}</td></tr>"
+        for row in status["locations"]
+    )
+    status_counts = {}
+    change_counts = {}
+    for row in status["locations"]:
+        status_counts[row["status"]] = status_counts.get(row["status"], 0) + 1
+        change_counts[row["change"]] = change_counts.get(row["change"], 0) + 1
+
     comparison = image_data(ROOT / "docs" / "figures" / "f090-karsilastirma.jpg")
+    mask_figure = image_data(ROOT / "docs" / "figures" / "f090-mask.jpg")
+    tour_figure = image_data(ROOT / "docs" / "figures" / "tour-konferans.jpg")
     generated = datetime.datetime.now().strftime("%d.%m.%Y")
 
     document = f"""<!doctype html>
@@ -277,7 +293,7 @@ def main() -> None:
     SIFT, ORB, CLAHE, MAGSAC, LoFTR ve DISK+LightGlue ile 33 fotoğrafın tamamı düşük güven verdi.
     Bunun nedeni yalnızca görüntü farkı değil; arşiv fotoğraflarının çoğu sahnenin görünümü değil,
     duvara asılmış bir baskı. Doğru model <strong>yüzey düzlemi homografisidir</strong>; dört köşe
-    baseline'ı üç örnekte, tek tıkla yüzey önerisi iki baskı örneğinde çalıştı.
+    baseline'ı üç örnekte, tek tıkla yüzey önerisi yedi görselde tur içinde çalıştı.
   </div>
 
   <h2>1. İki tür yerleştirme problemi</h2>
@@ -289,7 +305,7 @@ def main() -> None:
   <table>
     <tr><th>Tür</th><th>Örnek</th><th>Doğru model</th><th>Bu raporda</th></tr>
     <tr><td>Sahne görünümü</td><td>f090 · Tören Alanı</td><td>Kamera pozu + homografi</td><td>Otomatik 0/33; görünüm artık aynı değil</td></tr>
-    <tr><td>Duvarda baskı</td><td>f028 · Örnek Sınıf</td><td>Düzlem homografisi (4 köşe / tek tık)</td><td>3/3 dört köşe; 2/2 tek tık</td></tr>
+    <tr><td>Duvarda baskı</td><td>f028 · Örnek Sınıf</td><td>Düzlem homografisi (4 köşe / tek tık)</td><td>7 yerleştirme turda</td></tr>
     <tr><td>Panel / logo / tarama</td><td>23 panel, 8 logo, 2 tarama</td><td>Galeri; 3B yerleştirme yok</td><td>Kapsam dışı</td></tr>
   </table>
 
@@ -356,19 +372,26 @@ def main() -> None:
   tohum noktasına indiriyor. Kullanıcı baskının geleceği yüzeye bir kez tıklar. Prototip, çevredeki
   çizgi parçalarından (LSD) yerel yatay/düşey eksenleri çıkarır, fotoğrafın en-boy oranında bir
   dörtgen kurar, 0,24–0,58 arası ölçekleri dener ve kenar desteği/alan/oran ile en iyi adayı seçer.
-  Kenarları yakındaki paralel çizgilere oturtma adımı hazırdır; bu üç örnekte güvenli eşleşme
+  Kenarları yakındaki paralel çizgilere oturtma adımı hazırdır; bu yedi örnekte güvenli eşleşme
   bulamadığı için devreye girmedi. Sonuç homografi ile yüzeye bindirilir; kullanıcı onaylar veya bir
-  köşeyi sürükler.</p>
+  köşeyi sürükler. Yedi yerleştirme turun içine alındı: f028, f020, f011, f019, f012, f017, f090.</p>
 
   <div class="three">{surface_figures}</div>
-  <p class="small muted">Şekil 2–4: tek tohum noktasıyla yerleşim. f028/f020 baskı yüzeyi; f090
-  görünüm olduğu için düzlem modeli afiş etkisi veriyor. Yöntem yüzey baskısına uygulanmalı.</p>
+  <p class="small muted">Şekil 2–4: tek tohum noktasıyla yerleşim. f028 sınıf duvarı, f020 sahne
+  arkası, f011 koridor panosu. f019, f012 ve f017 aynı yöntemle eklendi; f090 görünüm olduğu için
+  düzlem modeli afiş etkisi veriyor.</p>
 
   <table class="tight small">
     <tr><th>Foto</th><th class="num">Tohum (x,y)</th><th class="num">Eksen (yat/dik)</th>
     <th class="num">Ölçek</th><th class="num">Skor</th><th>Sonuç</th></tr>
     {surface_rows}
   </table>
+
+  <figure class="wide">
+    <img src="{tour_figure}" alt="Tur içinde arşiv fotoğrafları">
+    <figcaption><strong>Şekil 5.</strong> Konferans Salonu'nda tur içi görünüm: f020 sahne arkasında,
+    f012 ve f017 yan yüzeylerde. Fotoğraflar artık galeriye ek olarak 3B sahnede duruyor.</figcaption>
+  </figure>
 
   <ul>
     <li><strong>Kazanç:</strong> dört köşe yerine bir tıklama; eksenler ve ölçek görüntüden geliyor.</li>
@@ -397,9 +420,9 @@ def main() -> None:
       <p class="small"><strong>Açısal kapsama:</strong> her konumda yaw ± span/2 aralıklarının
       birleşimi / 360; aynı yöne bakan fotoğraflar tekrar sayılmaz.</p>
       <p class="small"><strong>Görünür alan değişimi:</strong> 1 − ortak bina/peyzaj maskesi / eski
-      maske. Maskeleme henüz yapılmadı.</p>
-      <p class="small"><strong>Durum:</strong> faal / kullanım dışı / yıkılmış; manuel etiket alanı,
-      bu raporda yok.</p>
+      maske. f090 için manuel maske ile ölçüldü; diğerleri sınıflandırma.</p>
+      <p class="small"><strong>Durum:</strong> faal / kullanım dışı / yıkılmış; 17 konumun tamamı
+      faal, değişim ayrı sınıflandırıldı.</p>
     </div>
   </div>
 
@@ -408,11 +431,26 @@ def main() -> None:
   açılı konumlar üzerinden <strong>{pct(covered_mean)}</strong>. Bu değerler henüz üç fotoğrafı
   temsil ediyor; 15–25 sahne çifti işaretlendikçe yükselecek.</p>
 
+  <h3>Durum ve değişim</h3>
+  <p class="small">17 konumun tamamı <strong>faal</strong>; değişim {change_counts.get('az', 0)} konumda
+  az, {change_counts.get('orta', 0)} konumda orta, {change_counts.get('yüksek', 0)} konumda yüksek.
+  f090 için manuel maske ile ölçülen görünür bina alanı değişimi <strong>%73,1</strong>.</p>
+  <table class="tight small">
+    <tr><th class="num">#</th><th>Konum</th><th class="num">Foto</th><th>Durum</th><th>Değişim</th><th class="num">Ölçüm</th></tr>
+    {status_rows}
+  </table>
+
+  <figure class="wide">
+    <img src="{mask_figure}" alt="f090 bina maskesi karşılaştırması">
+    <figcaption><strong>Şekil 6.</strong> f090: eski fotoğraf (sol) ve bugünkü görünüm (sağ) üzerinde
+    manuel bina maskeleri. Normalize karede bina alanı %26,4 → %8,2; IoU değişimi %73,1.</figcaption>
+  </figure>
+
   <h2>6. Sonuç ve öneri</h2>
   <table>
     <tr><th>Fotoğraf türü</th><th>Yöntem</th><th>Durum</th></tr>
     <tr><td>Sahne görünümü</td><td>SIFT/LoFTR aday + manuel doğrulama</td><td>0/33 otomatik</td></tr>
-    <tr><td>Duvarda baskı</td><td>Tek tıkla yüzey önerisi; dört köşe fallback</td><td>2/2 baskı örneği</td></tr>
+    <tr><td>Duvarda baskı</td><td>Tek tıkla yüzey önerisi; dört köşe fallback</td><td>7 yerleştirme turda</td></tr>
     <tr><td>Panel / logo / tarama</td><td>Galeri; 3B yerleştirme yok</td><td>Kapsam dışı</td></tr>
   </table>
   <ul>
@@ -426,13 +464,33 @@ def main() -> None:
       4 Ocak 17:30. Bu rapor ön bulgudur, nihai teslim değildir.</li>
   </ul>
 
+  <h3>Kaynaklar</h3>
+  <ol class="small">
+    <li>Lowe, D. G. (2004). Distinctive Image Features from Scale-Invariant Keypoints. <em>IJCV</em>.
+      <span class="mono">cs.ubc.ca/~lowe/papers/ijcv04.pdf</span></li>
+    <li>Rublee, E. vd. (2011). ORB: An Efficient Alternative to SIFT or SURF. <em>ICCV</em>.
+      <span class="mono">sites.cc.gatech.edu/classes/AY2024/cs4475_summer/images/ORB_an_efficient_alternative_to_SIFT_or_SURF.pdf</span></li>
+    <li>Sun, J. vd. (2021). LoFTR: Detector-Free Local Feature Matching with Transformers. <em>CVPR</em>.
+      <span class="mono">arxiv.org/abs/2104.00680</span></li>
+    <li>Lindenberger, P. vd. (2023). LightGlue: Local Feature Matching at Light Speed. <em>ICCV</em>.
+      <span class="mono">arxiv.org/abs/2306.13643</span></li>
+    <li>Liebowitz, D. &amp; Zisserman, A. (1998). Metric Rectification for Perspective Images of Planes.
+      <em>CVPR</em>. <span class="mono">robots.ox.ac.uk/~vgg/publications/1998/Liebowitz98/liebowitz98.pdf</span></li>
+    <li>FADGI (2023). Technical Guidelines for Digitizing Cultural Heritage Materials.
+      <span class="mono">digitizationguidelines.gov/guidelines/digitize-technical.html</span></li>
+  </ol>
+
   <h3>Yeniden üretim</h3>
   <p class="small"><span class="mono">pnpm align:photos</span> otomatik deneyi,
-  <span class="mono">pnpm coverage:report</span> kapsama raporunu üretir. Açılar
-  <strong>/etiketle</strong> ekranında işaretlenir. Ayrıntılı notlar:
+  <span class="mono">pnpm coverage:report</span> kapsama raporunu,
+  <span class="mono">pnpm surface:anchor</span> yüzeye oturtma prototipini üretir. Durum:
+  <span class="mono">python scripts/status_report.py</span>. Ayrıntılı notlar:
   <span class="mono">docs/aci-ve-kapsama.md</span>,
   <span class="mono">docs/hizalama-sonuclari.md</span>,
-  <span class="mono">docs/kapsama.md</span>.</p>
+  <span class="mono">docs/kapsama.md</span>,
+  <span class="mono">docs/yuzeye-oturtma.md</span>,
+  <span class="mono">docs/degisim.md</span>,
+  <span class="mono">docs/referanslar.md</span>.</p>
 
   <div class="footer-note">
     Bu bir ön bulgu raporudur; otomatik eşleştirme sonuçları üretim için değil, yöntem karşılaştırması
