@@ -7,7 +7,9 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Maximize2,
   PenLine,
+  X,
 } from "lucide-react";
 
 import { AlbumHeader } from "@/components/album/AlbumHeader";
@@ -19,6 +21,7 @@ type BookPage = {
   key: string;
   photoId: string | null;
   imageUrl: string | null;
+  fullImageUrl: string | null;
   title: string;
   memories: AlbumMemory[];
 };
@@ -31,9 +34,19 @@ function displayTitle(title: string, fallback?: string) {
   return clean;
 }
 
-function PhotoPage({ page, index, total }: { page: BookPage; index: number; total: number }) {
+function PhotoPage({
+  page,
+  index,
+  total,
+  onExpand,
+}: {
+  page: BookPage;
+  index: number;
+  total: number;
+  onExpand: (page: BookPage) => void;
+}) {
   return (
-    <div className="album-page flex h-full flex-col p-5 sm:p-7">
+    <div className="album-page flex h-full flex-col p-4 sm:p-6">
       <div className="flex items-center justify-between text-[9px] uppercase tracking-[0.18em] text-[#9a6a35]">
         <span>BAL Arşiv 360</span>
         <span>
@@ -41,7 +54,16 @@ function PhotoPage({ page, index, total }: { page: BookPage; index: number; tota
         </span>
       </div>
 
-      <div className="album-photo-mat mt-3 flex min-h-0 flex-1 items-center justify-center p-3">
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onExpand(page);
+        }}
+        onPointerDown={(event) => event.stopPropagation()}
+        aria-label={`${page.title} fotoğrafını büyüt`}
+        className="album-photo-mat group relative mt-2 flex min-h-0 flex-1 cursor-zoom-in items-center justify-center p-2 sm:p-3"
+      >
         {page.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -52,7 +74,10 @@ function PhotoPage({ page, index, total }: { page: BookPage; index: number; tota
         ) : (
           <div className="text-sm text-[#9a8a72]">Görsel yok</div>
         )}
-      </div>
+        <span className="absolute bottom-2 right-2 rounded-full bg-black/60 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100">
+          <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+      </button>
 
       <div className="mt-3 shrink-0">
         <p className="text-[9px] uppercase tracking-[0.18em] text-[#9a6a35]">
@@ -105,18 +130,27 @@ function PhotoPage({ page, index, total }: { page: BookPage; index: number; tota
   );
 }
 
-function CoverPage() {
+function CoverPage({ coverImage }: { coverImage?: string }) {
   return (
-    <div className="album-page album-cover flex h-full flex-col items-center justify-center p-8 text-center">
-      <div className="flex h-full w-full flex-col items-center justify-center border border-[#b9915b]/70 p-7">
+    <div className="album-page album-cover flex h-full flex-col items-center justify-center p-6 text-center sm:p-8">
+      <div className="flex h-full w-full flex-col items-center justify-center border border-[#b9915b]/70 p-5 sm:p-7">
         <p className="text-[9px] uppercase tracking-[0.26em] text-[#d9b784]">BAL Arşiv 360</p>
-        <h1 className="mt-5 font-serif text-4xl leading-tight text-[#f8ecd7]">Anı Albümü</h1>
+        <h1 className="mt-4 font-serif text-4xl leading-tight text-[#f8ecd7] sm:text-5xl">
+          Anı Albümü
+        </h1>
+        {coverImage && (
+          <div className="mt-5 w-full max-w-[19rem] overflow-hidden rounded-sm border border-[#b9915b]/50 bg-[#f8ecd7] p-1.5 shadow-[0_14px_35px_rgba(0,0,0,0.45)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={coverImage}
+              alt="Bornova Anadolu Lisesi arşivinden kampüs fotoğrafı"
+              className="aspect-[4/3] w-full object-cover sepia-[0.25] contrast-[1.05]"
+            />
+          </div>
+        )}
         <div className="my-5 h-px w-16 bg-[#b9915b]/70" />
         <p className="max-w-[15rem] text-xs leading-relaxed text-[#d8c5a9]">
           Eski fotoğraflar, mezun hikâyeleri ve bir okulun hafızası.
-        </p>
-        <p className="mt-8 text-[10px] uppercase tracking-[0.2em] text-[#b9915b]">
-          Sayfayı çevir
         </p>
       </div>
     </div>
@@ -151,6 +185,7 @@ export function AlbumExperience() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [opened, setOpened] = useState(false);
+  const [expanded, setExpanded] = useState<BookPage | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const bookRef = useRef<{
     pageFlip?: () => { flipNext: () => void; flipPrev: () => void };
@@ -177,6 +212,19 @@ export function AlbumExperience() {
     void load();
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const coverImage = useMemo(
+    () => archiveCatalog.find((entry) => entry.id === "f001")?.preview,
+    [],
+  );
 
   const photos = useMemo(
     () =>
@@ -206,6 +254,7 @@ export function AlbumExperience() {
         key: photo.id,
         photoId: photo.id,
         imageUrl: photo.preview,
+        fullImageUrl: photo.image,
         title: displayTitle(photo.title, locationName),
         memories: memoriesByPhoto.get(photo.id) ?? [],
       };
@@ -216,6 +265,7 @@ export function AlbumExperience() {
         key: memory.id,
         photoId: null,
         imageUrl: memory.imageUrl,
+        fullImageUrl: memory.imageUrl,
         title: memory.name,
         memories: [memory],
       }));
@@ -242,8 +292,8 @@ export function AlbumExperience() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[#120e0a] px-4 py-5 text-paper sm:px-8 sm:py-8">
-      <div className="mx-auto max-w-6xl">
+    <main className="min-h-screen bg-[#120e0a] px-2 py-3 text-paper sm:px-4 sm:py-4">
+      <div className="mx-auto w-full max-w-none">
         <AlbumHeader />
 
         {!configured && (
@@ -258,9 +308,9 @@ export function AlbumExperience() {
         )}
 
         {!opened ? (
-          <section className="flex min-h-[72vh] items-center justify-center py-8">
-            <div className="relative h-[560px] w-full max-w-[390px] overflow-hidden rounded-[1.4rem] border border-[#3b2b1b] shadow-[0_30px_90px_rgba(0,0,0,0.6)]">
-              <CoverPage />
+          <section className="flex min-h-[80vh] items-center justify-center py-2">
+            <div className="relative h-[calc(100vh-8rem)] max-h-[880px] min-h-[520px] w-[min(88vw,620px)] overflow-hidden rounded-[1.4rem] border border-[#3b2b1b] shadow-[0_30px_90px_rgba(0,0,0,0.6)]">
+              <CoverPage coverImage={coverImage} />
               <button
                 type="button"
                 onClick={() => setOpened(true)}
@@ -274,9 +324,9 @@ export function AlbumExperience() {
             </div>
           </section>
         ) : (
-        <section className="relative mt-5 overflow-hidden rounded-[2rem] border border-[#3b2b1b] bg-[radial-gradient(circle_at_50%_0%,#3a2919_0%,#1a120b_55%,#0e0a07_100%)] px-2 py-7 shadow-[0_30px_100px_rgba(0,0,0,0.55)] sm:px-8 sm:py-10">
+        <section className="relative mt-3 overflow-hidden rounded-[1.2rem] border border-[#3b2b1b] bg-[radial-gradient(circle_at_50%_0%,#3a2919_0%,#1a120b_55%,#0e0a07_100%)] px-0 py-2 shadow-[0_30px_100px_rgba(0,0,0,0.55)] sm:px-2 sm:py-4">
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/50 to-transparent" />
-          <div className="relative mx-auto flex max-w-4xl items-center justify-center">
+          <div className="relative mx-auto flex w-full items-center justify-center">
             {loading ? (
               <div className="flex h-[520px] w-full max-w-3xl items-center justify-center text-sm text-paper-dim">
                 Sayfalar hazırlanıyor…
@@ -284,14 +334,14 @@ export function AlbumExperience() {
             ) : (
               <HTMLFlipBook
                 ref={bookRef}
-                width={480}
-                height={660}
+                width={580}
+                height={820}
                 startPage={0}
                 size="stretch"
-                minWidth={320}
-                maxWidth={520}
-                minHeight={480}
-                maxHeight={700}
+                minWidth={360}
+                maxWidth={720}
+                minHeight={520}
+                maxHeight={920}
                 drawShadow
                 flippingTime={900}
                 usePortrait
@@ -311,7 +361,7 @@ export function AlbumExperience() {
               >
                 {pages.map((page, index) => (
                   <div key={page.key} className="h-full w-full">
-                    <PhotoPage page={page} index={index + 1} total={pages.length} />
+                    <PhotoPage page={page} index={index + 1} total={pages.length} onExpand={setExpanded} />
                   </div>
                 ))}
                 <div key="end" className="h-full w-full">
@@ -324,7 +374,7 @@ export function AlbumExperience() {
             )}
           </div>
 
-          <div className="relative mx-auto mt-5 flex max-w-3xl items-center justify-between gap-3">
+          <div className="relative mx-auto mt-3 flex max-w-4xl items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => flip("previous")}
@@ -346,14 +396,56 @@ export function AlbumExperience() {
             </button>
           </div>
 
-          <p className="relative mt-4 text-center text-[11px] text-muted">
+          <p className="relative mt-2 text-center text-[11px] text-muted">
             {pages.length} sayfa · {memories.length} anı · sayfa {Math.max(1, currentPage + 1)} /{" "}
             {pages.length + 1 + ((pages.length + 1) % 2 !== 0 ? 1 : 0)}
           </p>
+          <div className="relative mt-2 text-center">
+            <button
+              type="button"
+              onClick={() => setOpened(false)}
+              className="text-[11px] text-muted underline-offset-4 hover:text-paper hover:underline"
+            >
+              Kapağı kapat
+            </button>
+          </div>
         </section>
         )}
 
-        <footer className="mt-7 border-t border-line pt-4 text-[11px] text-muted">
+        {expanded && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${expanded.title} fotoğrafı`}
+            onClick={() => setExpanded(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm"
+          >
+            <button
+              type="button"
+              onClick={() => setExpanded(null)}
+              aria-label="Fotoğrafı kapat"
+              className="absolute right-4 top-4 z-10 rounded-full border border-white/25 bg-black/60 p-2 text-white transition-colors hover:bg-white/15"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <figure
+              onClick={(event) => event.stopPropagation()}
+              className="flex max-h-[94vh] max-w-[96vw] flex-col items-center"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={expanded.fullImageUrl ?? expanded.imageUrl ?? undefined}
+                alt={expanded.title}
+                className="max-h-[88vh] max-w-[94vw] rounded-sm object-contain shadow-[0_20px_80px_rgba(0,0,0,0.7)]"
+              />
+              <figcaption className="mt-3 rounded-full bg-black/60 px-4 py-1.5 text-xs text-paper-dim">
+                {expanded.title}
+              </figcaption>
+            </figure>
+          </div>
+        )}
+
+        <footer className="mt-4 border-t border-line pt-4 text-[11px] text-muted">
           BAL Arşiv 360 · Anılar moderasyon sonrası yayınlanır.{" "}
           <Link href="/album/yeni" className="underline-offset-4 hover:text-paper hover:underline">
             Anı bırak
