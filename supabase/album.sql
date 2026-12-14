@@ -21,6 +21,8 @@ create index if not exists album_memories_status_created_idx
 
 -- Yalnızca service role erişir. Public API approved kayıtları kendi route'unda döndürür.
 alter table public.album_memories enable row level security;
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.album_memories to service_role;
 
 -- Public okunabilir bucket; yükleme yalnızca sunucudaki service role ile yapılır.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
