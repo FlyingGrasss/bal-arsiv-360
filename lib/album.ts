@@ -12,6 +12,7 @@ export type AlbumMemory = {
   graduationYear: number | null;
   message: string;
   imageUrl: string | null;
+  photoId: string | null;
   status: AlbumStatus;
   createdAt: string;
   approvedAt: string | null;

@@ -11,9 +11,11 @@ create table if not exists public.album_memories (
   ),
   message text not null check (char_length(message) between 10 and 1800),
   image_path text,
+  photo_id text,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   created_at timestamptz not null default now(),
-  approved_at timestamptz
+  approved_at timestamptz,
+  constraint album_memories_image_required check (photo_id is not null or image_path is not null)
 );
 
 create index if not exists album_memories_status_created_idx

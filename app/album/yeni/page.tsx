@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { MemoryForm } from "@/components/album/MemoryForm";
+import { NewMemoryPageClient } from "@/components/album/NewMemoryPageClient";
 
 export const metadata: Metadata = {
   title: "Anı Bırak | BAL Arşiv 360",
@@ -10,5 +11,15 @@ export const metadata: Metadata = {
 };
 
 export default function NewMemoryPage() {
-  return <MemoryForm />;
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-ink px-5 py-10 text-center text-sm text-paper-dim">
+          Sayfa yükleniyor…
+        </main>
+      }
+    >
+      <NewMemoryPageClient />
+    </Suspense>
+  );
 }

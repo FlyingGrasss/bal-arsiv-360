@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import { catalogById } from "@/lib/archive-catalog";
 import {
   ALBUM_BUCKET,
   type AlbumMemory,
@@ -12,6 +13,7 @@ type AlbumMemoryRow = {
   graduation_year: number | null;
   message: string;
   image_path: string | null;
+  photo_id: string | null;
   status: AlbumStatus;
   created_at: string;
   approved_at: string | null;
@@ -57,7 +59,8 @@ export function mapAlbumRow(row: AlbumMemoryRow): AlbumMemory {
     name: row.name,
     graduationYear: row.graduation_year,
     message: row.message,
-    imageUrl: albumImageUrl(row.image_path),
+    imageUrl: row.image_path ? albumImageUrl(row.image_path) : row.photo_id ? catalogById.get(row.photo_id)?.image ?? null : null,
+    photoId: row.photo_id,
     status: row.status,
     createdAt: row.created_at,
     approvedAt: row.approved_at,
@@ -71,7 +74,7 @@ export async function listAlbumMemories(status?: AlbumStatus): Promise<AlbumMemo
   }
   let query = supabase
     .from("album_memories")
-    .select("id,name,graduation_year,message,image_path,status,created_at,approved_at")
+    .select("id,name,graduation_year,message,image_path,photo_id,status,created_at,approved_at")
     .order("created_at", { ascending: false });
   if (status) {
     query = query.eq("status", status);

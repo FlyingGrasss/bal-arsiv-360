@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { catalogById } from "@/lib/archive-catalog";
 import {
   ALBUM_BUCKET,
   ALLOWED_IMAGE_TYPES,
@@ -69,29 +70,49 @@ export async function POST(request: Request) {
     );
   }
 
+  const photoIdValue = form.get("photoId");
+  const requestedPhotoId = typeof photoIdValue === "string" ? photoIdValue.trim() : "";
+  const catalogEntry = requestedPhotoId ? catalogById.get(requestedPhotoId) : null;
+  const selectedPhotoId = catalogEntry?.kind === "photo" ? catalogEntry.id : null;
+
   const image = form.get("image");
+  const uploadFile = image instanceof File && image.size > 0 ? image : null;
+  const hasUpload = uploadFile !== null;
+  if (selectedPhotoId && hasUpload) {
+    return NextResponse.json(
+      { error: "Mevcut bir fotoğraf seçin veya kendi fotoğrafınızı yükleyin; ikisini birden değil." },
+      { status: 400 },
+    );
+  }
+  if (!selectedPhotoId && !hasUpload) {
+    return NextResponse.json(
+      { error: "Albümden bir fotoğraf seçin veya kendi fotoğrafınızı yükleyin." },
+      { status: 400 },
+    );
+  }
+
   let imagePath: string | null = null;
   let uploadedPath: string | null = null;
 
-  if (image instanceof File && image.size > 0) {
-    if (!ALLOWED_IMAGE_TYPES.includes(image.type)) {
+  if (uploadFile) {
+    if (!ALLOWED_IMAGE_TYPES.includes(uploadFile.type)) {
       return NextResponse.json(
         { error: "Fotoğraf JPEG, PNG veya WebP olmalı." },
         { status: 400 },
       );
     }
-    if (image.size > MAX_IMAGE_BYTES) {
+    if (uploadFile.size > MAX_IMAGE_BYTES) {
       return NextResponse.json(
         { error: "Fotoğraf en fazla 4 MB olabilir." },
         { status: 400 },
       );
     }
 
-    const path = `memories/${crypto.randomUUID()}.${extensionForImageType(image.type)}`;
+    const path = `memories/${crypto.randomUUID()}.${extensionForImageType(uploadFile.type)}`;
     const { error: uploadError } = await supabase.storage
       .from(ALBUM_BUCKET)
-      .upload(path, Buffer.from(await image.arrayBuffer()), {
-        contentType: image.type,
+      .upload(path, Buffer.from(await uploadFile.arrayBuffer()), {
+        contentType: uploadFile.type,
         upsert: false,
       });
     if (uploadError) {
@@ -111,6 +132,7 @@ export async function POST(request: Request) {
       graduation_year: parsed.value.graduationYear,
       message: parsed.value.message,
       image_path: imagePath,
+      photo_id: selectedPhotoId,
       status: "pending",
     })
     .select("id")

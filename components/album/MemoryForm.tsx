@@ -2,13 +2,34 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ImagePlus, Send, X } from "lucide-react";
+import { ArrowLeft, ImagePlus, Search, Send, X } from "lucide-react";
 
 import { AlbumHeader } from "@/components/album/AlbumHeader";
+import { archiveCatalog, defaultAssignments } from "@/lib/archive-catalog";
 import { MAX_IMAGE_BYTES, validateMemoryInput } from "@/lib/album";
 import { compressImage } from "@/lib/compress-image";
 
-export function MemoryForm() {
+function displayPhotoTitle(title: string) {
+  const clean = title.replace(/_/g, " ").trim();
+  if (!clean || /^MG\s*\d+/i.test(clean) || /^tara\d+/i.test(clean) || /^scan\d+/i.test(clean)) {
+    return "BAL Arşivi";
+  }
+  return clean;
+}
+
+export function MemoryForm({ initialPhotoId = null }: { initialPhotoId?: string | null }) {
+  const photos = useMemo(
+    () => archiveCatalog.filter((entry) => entry.kind === "photo" && typeof defaultAssignments[entry.id] === "number"),
+    [],
+  );
+  const initialPhoto = initialPhotoId
+    ? photos.find((entry) => entry.id === initialPhotoId) ?? null
+    : null;
+  const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(
+    initialPhoto?.id ?? null,
+  );
+  const [showPicker, setShowPicker] = useState(!initialPhoto);
+  const [photoSearch, setPhotoSearch] = useState("");
   const [name, setName] = useState("");
   const [graduationYear, setGraduationYear] = useState("");
   const [message, setMessage] = useState("");
@@ -31,6 +52,18 @@ export function MemoryForm() {
   }, []);
 
   const messageLength = useMemo(() => message.trim().length, [message]);
+  const selectedPhoto = selectedPhotoId
+    ? photos.find((entry) => entry.id === selectedPhotoId) ?? null
+    : null;
+  const filteredPhotos = useMemo(() => {
+    const query = photoSearch.trim().toLocaleLowerCase("tr");
+    if (!query) return photos;
+    return photos.filter(
+      (entry) =>
+        entry.title.toLocaleLowerCase("tr").includes(query) ||
+        entry.id.toLocaleLowerCase("tr").includes(query),
+    );
+  }, [photoSearch, photos]);
 
   const clearFile = () => {
     if (previewUrlRef.current) {
@@ -42,6 +75,20 @@ export function MemoryForm() {
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
+  };
+
+  const choosePhoto = (photoId: string) => {
+    clearFile();
+    setSelectedPhotoId(photoId);
+    setShowPicker(false);
+    setError(null);
+  };
+
+  const chooseUpload = () => {
+    setSelectedPhotoId(null);
+    setShowPicker(false);
+    setError(null);
+    window.setTimeout(() => fileInputRef.current?.click(), 0);
   };
 
   const handleFileChange = (next: File | undefined) => {
@@ -69,6 +116,8 @@ export function MemoryForm() {
     previewUrlRef.current = url;
     setPreview(url);
     setFile(next);
+    setSelectedPhotoId(null);
+    setShowPicker(false);
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -83,6 +132,10 @@ export function MemoryForm() {
     }
     if (!consent) {
       setError("Anının yayınlanması için izin kutusunu işaretleyin.");
+      return;
+    }
+    if (!selectedPhotoId && !file) {
+      setError("Albümden bir fotoğraf seçin veya kendi fotoğrafınızı yükleyin.");
       return;
     }
     setFieldErrors({});
@@ -107,9 +160,14 @@ export function MemoryForm() {
       }
       form.set("message", parsed.value.message);
       form.set("consent", "on");
-      if (uploadFile) {
+      if (selectedPhotoId && !uploadFile) {
+        form.set("photoId", selectedPhotoId);
+        form.delete("image");
+      } else if (uploadFile) {
+        form.delete("photoId");
         form.set("image", uploadFile);
       } else {
+        form.delete("photoId");
         form.delete("image");
       }
 
@@ -225,52 +283,128 @@ export function MemoryForm() {
           </label>
 
           <div>
-            <span className="text-xs uppercase tracking-[0.14em] text-paper-dim">
-              Fotoğraf (isteğe bağlı)
-            </span>
-            <div className="mt-2 flex flex-wrap items-center gap-3">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={(event) => handleFileChange(event.target.files?.[0])}
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-sm text-paper-dim transition-colors hover:border-accent hover:text-paper"
-              >
-                <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                Fotoğraf seç
-              </button>
-              {file && (
-                <span className="inline-flex items-center gap-2 rounded-full bg-ink-soft px-3 py-1.5 text-xs text-paper-dim">
-                  {file.name}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs uppercase tracking-[0.14em] text-paper-dim">
+                Hangi fotoğraf?
+              </span>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPicker(current => !current)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-3 text-xs text-paper-dim transition-colors hover:border-accent hover:text-paper"
+                >
+                  <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                  Albümden fotoğraf seç
+                </button>
+                <button
+                  type="button"
+                  onClick={chooseUpload}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-3 text-xs text-paper-dim transition-colors hover:border-accent hover:text-paper"
+                >
+                  <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Kendi fotoğrafımı yükle
+                </button>
+              </div>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(event) => handleFileChange(event.target.files?.[0])}
+            />
+
+            {selectedPhoto && !file && (
+              <div className="mt-3 flex gap-4 rounded-2xl border border-accent/40 bg-ink-soft p-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={selectedPhoto.thumb}
+                  alt={selectedPhoto.title}
+                  className="h-24 w-32 shrink-0 rounded-xl object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-accent">
+                    Seçilen fotoğraf
+                  </p>
+                  <p className="mt-1 truncate font-serif text-lg text-paper">
+                    {displayPhotoTitle(selectedPhoto.title)}
+                  </p>
                   <button
                     type="button"
-                    onClick={clearFile}
-                    aria-label="Fotoğrafı kaldır"
-                    className="rounded-full p-0.5 text-muted hover:text-paper"
+                    onClick={() => setSelectedPhotoId(null)}
+                    className="mt-2 inline-flex items-center gap-1 text-xs text-muted underline-offset-4 hover:text-paper hover:underline"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    Seçimi kaldır
                   </button>
-                </span>
-              )}
-            </div>
-            <p className="mt-2 text-[11px] text-muted">
-              JPEG, PNG veya WebP; en fazla 4 MB. Yüklemeden önce otomatik küçültülür.
-            </p>
-            {preview && (
-              <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-ink-soft">
+                </div>
+              </div>
+            )}
+
+            {file && preview && (
+              <div className="mt-3 overflow-hidden rounded-2xl border border-accent/40 bg-ink-soft">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={preview}
-                  alt="Seçilen fotoğrafın önizlemesi"
-                  className="max-h-72 w-full object-contain"
+                  alt="Yüklenecek fotoğrafın önizlemesi"
+                  className="max-h-64 w-full object-contain"
                 />
+                <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-2 text-xs text-paper-dim">
+                  <span className="truncate">{file.name}</span>
+                  <button type="button" onClick={clearFile} className="text-muted hover:text-paper">
+                    Kaldır
+                  </button>
+                </div>
               </div>
             )}
+
+            {showPicker && (
+              <div className="mt-3 rounded-2xl border border-line bg-ink-soft p-3">
+                <label className="block">
+                  <span className="sr-only">Albümde ara</span>
+                  <input
+                    value={photoSearch}
+                    onChange={(event) => setPhotoSearch(event.target.value)}
+                    placeholder="Fotoğraf ara: derslik, tören, koru…"
+                    className="h-10 w-full rounded-xl border border-line bg-ink px-3 text-sm text-paper outline-none placeholder:text-muted focus:border-accent"
+                  />
+                </label>
+                <div className="mt-3 grid max-h-72 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-5">
+                  {filteredPhotos.map((photo) => (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      onClick={() => choosePhoto(photo.id)}
+                      className={`group overflow-hidden rounded-xl border text-left transition-colors ${
+                        selectedPhotoId === photo.id
+                          ? "border-accent"
+                          : "border-line hover:border-accent/70"
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={photo.thumb}
+                        alt=""
+                        loading="lazy"
+                        className="aspect-[4/3] w-full object-cover"
+                      />
+                      <span className="block truncate px-2 py-1.5 text-[10px] text-paper-dim group-hover:text-paper">
+                        {displayPhotoTitle(photo.title)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                {filteredPhotos.length === 0 && (
+                  <p className="mt-3 text-xs text-muted">Eşleşen fotoğraf yok.</p>
+                )}
+              </div>
+            )}
+
+            <p className="mt-2 text-[11px] text-muted">
+              Albümden bir fotoğraf seçebilir veya kendi fotoğrafını yükleyebilirsin. Yükleme
+              JPEG, PNG veya WebP; en fazla 4 MB.
+            </p>
           </div>
 
           <label className="flex items-start gap-3 rounded-2xl border border-line bg-ink-soft p-4 text-sm text-paper-dim">

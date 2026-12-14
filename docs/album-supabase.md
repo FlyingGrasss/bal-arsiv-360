@@ -27,15 +27,15 @@ ALBUM_ADMIN_KEY=<uzun-rastgele-bir-anahtar>
 
 | Yol | Amaç |
 |---|---|
-| `/album` | Onaylanmış anılar |
+| `/album` | Sayfa çevrilen albüm; arşiv fotoğrafları + onaylı anılar |
 | `/album/yeni` | Anı + fotoğraf gönderme formu |
 | `/album/admin` | Moderasyon; anahtar ile açılır |
 
 ## 4. Akış
 
-1. Kullanıcı `/album/yeni` üzerinden ad, mezuniyet yılı, anı ve isteğe bağlı fotoğraf gönderir.
-2. Fotoğraf tarayıcıda en fazla 1600 px / JPEG olarak küçültülür.
-3. Sunucu dosyayı `album/memories/<uuid>.jpg` yoluna yükler ve kaydı `pending` olarak açar.
+1. Kullanıcı `/album` üzerinde bir sayfa seçer ve “Bu fotoğrafa anı ekle” der; veya `/album/yeni` üzerinden kendi fotoğrafını yükler. Ad, mezuniyet yılı ve anıyı gönderir.
+2. Kendi fotoğrafını yüklerse tarayıcıda en fazla 1600 px / JPEG olarak küçültülür; mevcut arşiv fotoğrafı seçildiyse `photo_id` kaydedilir.
+3. Sunucu yeni dosyayı `album/memories/<uuid>.jpg` yoluna yükler; kayıt `photo_id` veya `image_path` ile `pending` açılır.
 4. Yönetici `/album/admin` ekranında kaydı onaylar, reddeder veya siler.
 5. Yalnızca `approved` kayıtlar `/album` sayfasında görünür.
 

@@ -93,8 +93,9 @@ docs/                    arşiv notları
 
 ## Anı Albümü
 
-- `/album` — onaylanmış mezun anıları ve fotoğrafları.
-- `/album/yeni` — anı + fotoğraf gönderme formu; gönderiler `pending` açılır.
+- `/album` — sayfa çevrilen, arşiv fotoğraflarından oluşan anı albümü.
+- `/album/yeni` — albümden fotoğraf seçerek veya kendi fotoğrafını yükleyerek anı bırakma; gönderiler `pending` açılır.
+- `/album/yeni?photo=f028` — belirli bir arşiv fotoğrafına anı ekleme.
 - `/album/admin` — `ALBUM_ADMIN_KEY` ile moderasyon (onay / red / sil).
 - Supabase şeması: `supabase/album.sql`; kurulum: `docs/album-supabase.md`.
 - Gerekli ortam değişkenleri: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ALBUM_ADMIN_KEY`.

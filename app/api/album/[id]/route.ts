@@ -37,7 +37,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       approved_at: status === "approved" ? new Date().toISOString() : null,
     })
     .eq("id", id)
-    .select("id,name,graduation_year,message,image_path,status,created_at,approved_at")
+    .select("id,name,graduation_year,message,image_path,photo_id,status,created_at,approved_at")
     .single();
 
   if (error || !data) {

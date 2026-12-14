@@ -213,6 +213,9 @@ export function AlbumAdmin() {
                   {memory.graduationYear && (
                     <span className="text-[11px] text-accent">{memory.graduationYear}</span>
                   )}
+                  <span className="text-[11px] text-muted">
+                    {memory.photoId ? `Albüm: ${memory.photoId}` : "Kendi fotoğrafı"}
+                  </span>
                   <span className="rounded-full border border-line-strong px-2 py-0.5 text-[10px] uppercase tracking-wide text-paper-dim">
                     {statusLabels[memory.status]}
                   </span>
