@@ -341,9 +341,9 @@ export function AlbumExperience() {
                 height={820}
                 startPage={0}
                 size="stretch"
-                minWidth={360}
+                minWidth={260}
                 maxWidth={720}
-                minHeight={520}
+                minHeight={380}
                 maxHeight={920}
                 drawShadow
                 flippingTime={900}
@@ -354,7 +354,7 @@ export function AlbumExperience() {
                 showCover={false}
                 mobileScrollSupport
                 clickEventForward={false}
-                useMouseEvents
+                useMouseEvents={false}
                 swipeDistance={24}
                 showPageCorners={false}
                 disableFlipByClick
