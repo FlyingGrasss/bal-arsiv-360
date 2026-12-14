@@ -15,11 +15,11 @@ Bu işlem:
 
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://<proje>.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
+SUPABASE_SECRET_KEY=sb_secret_<...>
 ALBUM_ADMIN_KEY=<uzun-rastgele-bir-anahtar>
 ```
 
-- `SUPABASE_SERVICE_ROLE_KEY` **yalnızca sunucuda** kullanılır; istemciye göndermeyin.
+- `SUPABASE_SECRET_KEY` **yalnızca sunucuda** kullanılır; istemciye göndermeyin.
 - `ALBUM_ADMIN_KEY`, `/album/admin` ekranındaki moderasyon anahtarıdır. En az 32 karakterlik
   rastgele bir değer üretin.
 

@@ -97,7 +97,7 @@ docs/                    arşiv notları
 - `/album/yeni` — anı + fotoğraf gönderme formu; gönderiler `pending` açılır.
 - `/album/admin` — `ALBUM_ADMIN_KEY` ile moderasyon (onay / red / sil).
 - Supabase şeması: `supabase/album.sql`; kurulum: `docs/album-supabase.md`.
-- Gerekli ortam değişkenleri: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ALBUM_ADMIN_KEY`.
+- Gerekli ortam değişkenleri: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ALBUM_ADMIN_KEY`.
 
 ## Rapor
 
