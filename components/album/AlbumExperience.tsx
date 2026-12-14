@@ -322,7 +322,7 @@ export function AlbumExperience() {
               <button
                 type="button"
                 onClick={() => setOpened(true)}
-                className="absolute inset-0 z-20 flex items-end justify-center pb-8"
+                className="absolute inset-0 z-20 flex items-end justify-center pb-14"
                 aria-label="Albümü aç"
               >
                 <span className="rounded-full bg-[#d09a5e] px-5 py-2.5 text-xs font-medium text-[#1a120b] shadow-lg">
