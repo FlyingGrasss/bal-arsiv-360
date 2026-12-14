@@ -73,7 +73,7 @@ export async function POST(request: Request) {
   const photoIdValue = form.get("photoId");
   const requestedPhotoId = typeof photoIdValue === "string" ? photoIdValue.trim() : "";
   const catalogEntry = requestedPhotoId ? catalogById.get(requestedPhotoId) : null;
-  const selectedPhotoId = catalogEntry?.kind === "photo" ? catalogEntry.id : null;
+  const selectedPhotoId = catalogEntry?.id ?? null;
 
   const image = form.get("image");
   const uploadFile = image instanceof File && image.size > 0 ? image : null;

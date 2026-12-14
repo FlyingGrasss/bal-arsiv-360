@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ImagePlus, Search, Send, X } from "lucide-react";
 
 import { AlbumHeader } from "@/components/album/AlbumHeader";
-import { archiveCatalog, defaultAssignments } from "@/lib/archive-catalog";
+import { albumCatalog } from "@/lib/album-catalog";
 import { MAX_IMAGE_BYTES, validateMemoryInput } from "@/lib/album";
 import { compressImage } from "@/lib/compress-image";
 
@@ -18,10 +18,7 @@ function displayPhotoTitle(title: string) {
 }
 
 export function MemoryForm({ initialPhotoId = null }: { initialPhotoId?: string | null }) {
-  const photos = useMemo(
-    () => archiveCatalog.filter((entry) => entry.kind === "photo" && typeof defaultAssignments[entry.id] === "number"),
-    [],
-  );
+  const photos = useMemo(() => albumCatalog, []);
   const initialPhoto = initialPhotoId
     ? photos.find((entry) => entry.id === initialPhotoId) ?? null
     : null;

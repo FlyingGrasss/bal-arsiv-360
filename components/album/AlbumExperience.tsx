@@ -14,6 +14,7 @@ import {
 
 import { AlbumHeader } from "@/components/album/AlbumHeader";
 import { archiveCatalog, defaultAssignments } from "@/lib/archive-catalog";
+import { albumCatalog } from "@/lib/album-catalog";
 import { locations } from "@/lib/tour-data";
 import type { AlbumMemory } from "@/lib/album";
 
@@ -234,13 +235,7 @@ export function AlbumExperience() {
     [],
   );
 
-  const photos = useMemo(
-    () =>
-      archiveCatalog.filter(
-        (entry) => entry.kind === "photo" && typeof defaultAssignments[entry.id] === "number",
-      ),
-    [],
-  );
+  const photos = albumCatalog;
 
   const memoriesByPhoto = useMemo(() => {
     const map = new Map<string, AlbumMemory[]>();
