@@ -91,6 +91,14 @@ docs/                    arşiv notları
   Mevcut arşivde otomatik sonuçlar güvenilir değil; ground truth manuel kayıttır.
 - Ayrıntılar: `docs/aci-ve-kapsama.md`.
 
+## Anı Albümü
+
+- `/album` — onaylanmış mezun anıları ve fotoğrafları.
+- `/album/yeni` — anı + fotoğraf gönderme formu; gönderiler `pending` açılır.
+- `/album/admin` — `ALBUM_ADMIN_KEY` ile moderasyon (onay / red / sil).
+- Supabase şeması: `supabase/album.sql`; kurulum: `docs/album-supabase.md`.
+- Gerekli ortam değişkenleri: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ALBUM_ADMIN_KEY`.
+
 ## Rapor
 
 - pnpm surface:anchor — tek tohum noktasıyla yüzeye oturtma prototipi; çıktı docs/surface-anchor/.

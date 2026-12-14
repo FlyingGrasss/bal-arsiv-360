@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { X } from 'lucide-react';
+import Link from 'next/link';
+import { BookHeart, X } from 'lucide-react';
 
 import { archiveCatalog, defaultAssignments } from '@/lib/archive-catalog';
 import { preloadPanoramaImage } from '@/lib/panorama-preload';
@@ -677,6 +678,14 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
             setIsGalleryOpen(true);
           }}
         />
+        <Link
+          href="/album"
+          aria-label="Anı albümünü aç"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/90 px-2.5 text-[11px] font-medium text-gray-900 shadow-md transition-colors hover:bg-white"
+        >
+          <BookHeart className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="hidden sm:inline">Anılar</span>
+        </Link>
         <button
           type="button"
           onClick={handleLanguageToggle}
