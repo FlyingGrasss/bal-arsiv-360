@@ -51,6 +51,7 @@ export function AlbumExperience() {
   const [opened, setOpened] = useState(false);
   const [spread, setSpread] = useState(0);
   const [flip, setFlip] = useState<"next" | "previous" | null>(null);
+  const [flipPage, setFlipPage] = useState<BookPage | null>(null);
   const flipTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -121,13 +122,15 @@ export function AlbumExperience() {
       if (flip || pages.length === 0) return;
       const target = spread + direction;
       if (target < 0 || target >= pages.length) return;
+      setFlipPage(pages[spread] ?? null);
+      setSpread(target);
       setFlip(direction === 1 ? "next" : "previous");
       flipTimer.current = window.setTimeout(() => {
-        setSpread(target);
         setFlip(null);
-      }, 240);
+        setFlipPage(null);
+      }, 560);
     },
-    [flip, pages.length, spread],
+    [flip, pages, spread],
   );
 
   useEffect(() => {
@@ -189,7 +192,7 @@ export function AlbumExperience() {
             )}
 
             <section className="relative mt-6">
-              <div className="relative grid overflow-hidden rounded-[1.7rem] border border-[#bcae98] bg-[#efe6d6] text-[#241b12] shadow-[0_30px_80px_rgba(0,0,0,0.45)] lg:grid-cols-2">
+              <div className="relative grid overflow-hidden rounded-[1.7rem] border border-[#bcae98] bg-[#efe6d6] text-[#241b12] shadow-[0_30px_80px_rgba(0,0,0,0.45)] [perspective:1800px] lg:grid-cols-2">
                 <div className="relative flex min-h-[46vh] items-center justify-center bg-[#f8f2e7] p-4 sm:p-7 lg:min-h-[68vh]">
                   {page?.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -274,11 +277,35 @@ export function AlbumExperience() {
                   </div>
                 </div>
 
-                {flip && (
+                {flip && flipPage && (
                   <div
                     aria-hidden="true"
-                    className={`book-flip ${flip === "next" ? "book-flip-next" : "book-flip-previous"}`}
-                  />
+                    className={`book-page-flip ${
+                      flip === "next" ? "book-page-flip-next" : "book-page-flip-previous"
+                    }`}
+                  >
+                    {flip === "previous" && flipPage.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={flipPage.imageUrl}
+                        alt=""
+                        className="h-full w-full object-contain p-6"
+                      />
+                    ) : (
+                      <div className="flex h-full flex-col justify-center p-6 sm:p-8">
+                        <p className="text-[10px] uppercase tracking-[0.2em] text-[#9a6a35]">
+                          Arşiv fotoğrafı
+                        </p>
+                        <p className="mt-2 line-clamp-3 font-serif text-2xl leading-tight text-[#2a1d12]">
+                          {flipPage.title}
+                        </p>
+                        <p className="mt-4 line-clamp-5 text-sm leading-relaxed text-[#5c4b38]">
+                          {flipPage.memories[0]?.message ??
+                            "Bu sayfa çevriliyor…"}
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
 

@@ -105,22 +105,47 @@ dialog::backdrop {
   }
 }
 
-@keyframes book-flip {
-  0% { opacity: 0; transform: translateX(1.5%); }
-  35% { opacity: 1; }
-  100% { opacity: 0; transform: translateX(-1.5%); }
+@keyframes page-turn-next {
+  0% { transform: rotateY(0deg); opacity: 1; }
+  100% { transform: rotateY(-180deg); opacity: 0; }
 }
 
-.book-flip {
+@keyframes page-turn-previous {
+  0% { transform: rotateY(0deg); opacity: 1; }
+  100% { transform: rotateY(180deg); opacity: 0; }
+}
+
+.book-page-flip {
   position: absolute;
-  inset: 0;
-  z-index: 20;
+  top: 0;
+  bottom: 0;
+  z-index: 30;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(40,25,10,0.28) 48%, rgba(0,0,0,0.04) 100%);
-  animation: book-flip 480ms ease-in-out forwards;
+  background: #f3ebdd;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  box-shadow: -12px 0 30px rgba(40, 25, 10, 0.18);
 }
 
-.book-flip-previous {
-  animation-direction: reverse;
+.book-page-flip-next {
+  right: 0;
+  width: 50%;
+  transform-origin: left center;
+  animation: page-turn-next 560ms cubic-bezier(0.25, 0.7, 0.25, 1) forwards;
 }
 
+.book-page-flip-previous {
+  left: 0;
+  width: 50%;
+  transform-origin: right center;
+  animation: page-turn-previous 560ms cubic-bezier(0.25, 0.7, 0.25, 1) forwards;
+}
+
+@media (max-width: 1023px) {
+  .book-page-flip-next,
+  .book-page-flip-previous {
+    left: 0;
+    right: 0;
+    width: 100%;
+  }
+}
