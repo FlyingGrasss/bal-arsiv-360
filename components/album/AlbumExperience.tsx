@@ -45,6 +45,7 @@ function PhotoPage({
   total: number;
   onExpand: (page: BookPage) => void;
 }) {
+  const downRef = useRef<{ x: number; y: number } | null>(null);
   return (
     <div className="album-page flex h-full flex-col p-4 sm:p-6">
       <div className="flex items-center justify-between text-[9px] uppercase tracking-[0.18em] text-[#9a6a35]">
@@ -56,11 +57,18 @@ function PhotoPage({
 
       <button
         type="button"
+        onPointerDown={(event) => {
+          downRef.current = { x: event.clientX, y: event.clientY };
+        }}
         onClick={(event) => {
           event.stopPropagation();
+          const start = downRef.current;
+          downRef.current = null;
+          if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) {
+            return;
+          }
           onExpand(page);
         }}
-        onPointerDown={(event) => event.stopPropagation()}
         aria-label={`${page.title} fotoğrafını büyüt`}
         className="album-photo-mat group relative mt-2 flex min-h-0 flex-1 cursor-zoom-in items-center justify-center p-2 sm:p-3"
       >
@@ -292,8 +300,8 @@ export function AlbumExperience() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[#120e0a] px-2 py-3 text-paper sm:px-4 sm:py-4">
-      <div className="mx-auto w-full max-w-none">
+    <main className="h-[100dvh] overflow-hidden bg-[#120e0a] px-2 py-2 text-paper sm:px-4">
+      <div className="mx-auto flex h-full w-full max-w-none flex-col">
         <AlbumHeader />
 
         {!configured && (
@@ -308,8 +316,8 @@ export function AlbumExperience() {
         )}
 
         {!opened ? (
-          <section className="flex min-h-[80vh] items-center justify-center py-2">
-            <div className="relative h-[calc(100vh-8rem)] max-h-[880px] min-h-[520px] w-[min(88vw,620px)] overflow-hidden rounded-[1.4rem] border border-[#3b2b1b] shadow-[0_30px_90px_rgba(0,0,0,0.6)]">
+          <section className="flex min-h-0 flex-1 items-center justify-center py-2">
+            <div className="relative h-[min(84dvh,860px)] w-[min(86vw,600px)] overflow-hidden rounded-[1.4rem] border border-[#3b2b1b] shadow-[0_30px_90px_rgba(0,0,0,0.6)]">
               <CoverPage coverImage={coverImage} />
               <button
                 type="button"
@@ -324,9 +332,9 @@ export function AlbumExperience() {
             </div>
           </section>
         ) : (
-        <section className="relative mt-3 overflow-hidden rounded-[1.2rem] border border-[#3b2b1b] bg-[radial-gradient(circle_at_50%_0%,#3a2919_0%,#1a120b_55%,#0e0a07_100%)] px-0 py-2 shadow-[0_30px_100px_rgba(0,0,0,0.55)] sm:px-2 sm:py-4">
+        <section className="relative mt-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.2rem] border border-[#3b2b1b] bg-[radial-gradient(circle_at_50%_0%,#3a2919_0%,#1a120b_55%,#0e0a07_100%)] px-0 py-2 shadow-[0_30px_100px_rgba(0,0,0,0.55)] sm:px-2">
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/50 to-transparent" />
-          <div className="relative mx-auto flex w-full items-center justify-center">
+          <div className="album-book-frame relative mx-auto flex min-h-0 w-full flex-1 items-center justify-center">
             {loading ? (
               <div className="flex h-[520px] w-full max-w-3xl items-center justify-center text-sm text-paper-dim">
                 Sayfalar hazırlanıyor…
@@ -354,7 +362,7 @@ export function AlbumExperience() {
                 useMouseEvents
                 swipeDistance={24}
                 showPageCorners={false}
-                disableFlipByClick={false}
+                disableFlipByClick
                 onFlip={(event: { data: number }) => setCurrentPage(event.data)}
                 className="album-flipbook"
                 style={{}}
@@ -374,41 +382,33 @@ export function AlbumExperience() {
             )}
           </div>
 
-          <div className="relative mx-auto mt-3 flex max-w-4xl items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => flip("previous")}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-white/20 px-4 text-sm text-paper-dim transition-colors hover:border-accent hover:text-paper"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Önceki
-            </button>
-            <p className="hidden text-[10px] uppercase tracking-[0.18em] text-muted sm:block">
-              Sayfayı çevir veya ok tuşlarını kullan
-            </p>
-            <button
-              type="button"
-              onClick={() => flip("next")}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-medium text-ink transition-colors hover:bg-accent-strong"
-            >
-              Sonraki
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-
-          <p className="relative mt-2 text-center text-[11px] text-muted">
-            {pages.length} sayfa · {memories.length} anı · sayfa {Math.max(1, currentPage + 1)} /{" "}
+          <button
+            type="button"
+            onClick={() => flip("previous")}
+            aria-label="Önceki sayfa"
+            className="absolute left-2 top-1/2 z-40 -translate-y-1/2 rounded-full border border-white/20 bg-black/55 p-3 text-white transition-colors hover:bg-black/80"
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => flip("next")}
+            aria-label="Sonraki sayfa"
+            className="absolute right-2 top-1/2 z-40 -translate-y-1/2 rounded-full border border-white/20 bg-black/55 p-3 text-white transition-colors hover:bg-black/80"
+          >
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <p className="pointer-events-none absolute left-4 top-3 z-30 text-[10px] text-white/50">
+            {pages.length} sayfa · {memories.length} anı · {Math.max(1, currentPage + 1)} /{" "}
             {pages.length + 1 + ((pages.length + 1) % 2 !== 0 ? 1 : 0)}
           </p>
-          <div className="relative mt-2 text-center">
-            <button
-              type="button"
-              onClick={() => setOpened(false)}
-              className="text-[11px] text-muted underline-offset-4 hover:text-paper hover:underline"
-            >
-              Kapağı kapat
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setOpened(false)}
+            className="absolute right-4 top-3 z-40 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[10px] text-white/70 transition-colors hover:bg-black/70 hover:text-white"
+          >
+            Kapağı kapat
+          </button>
         </section>
         )}
 
@@ -445,12 +445,6 @@ export function AlbumExperience() {
           </div>
         )}
 
-        <footer className="mt-4 border-t border-line pt-4 text-[11px] text-muted">
-          BAL Arşiv 360 · Anılar moderasyon sonrası yayınlanır.{" "}
-          <Link href="/album/yeni" className="underline-offset-4 hover:text-paper hover:underline">
-            Anı bırak
-          </Link>
-        </footer>
       </div>
     </main>
   );
