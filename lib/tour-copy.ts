@@ -10,6 +10,13 @@ export interface TourCopy {
   retry: string;
   languageToggleText: string;
   languageToggleLabel: string;
+  vrButtonText: string;
+  vrEnterLabel: string;
+  vrExit: string;
+  vrHint: string;
+  vrRotate: string;
+  vrInHeadset: string;
+  vrUnavailable: string;
 }
 
 export const tourCopy: Record<Language, TourCopy> = {
@@ -23,6 +30,13 @@ export const tourCopy: Record<Language, TourCopy> = {
     retry: 'Tekrar dene',
     languageToggleText: 'EN',
     languageToggleLabel: 'İngilizceye geç',
+    vrButtonText: 'VR',
+    vrEnterLabel: 'VR modunu başlat',
+    vrExit: 'VR modundan çık',
+    vrHint: 'Bir oka bakın, halka dolunca ilerlersiniz',
+    vrRotate: 'Telefonu yatay çevirip VR gözlüğüne yerleştirin',
+    vrInHeadset: 'Tur VR gözlüğünde devam ediyor',
+    vrUnavailable: 'VR modu başlatılamadı.',
   },
   en: {
     loadingText: 'Loading...',
@@ -34,5 +48,12 @@ export const tourCopy: Record<Language, TourCopy> = {
     retry: 'Retry',
     languageToggleText: 'TR',
     languageToggleLabel: 'Switch to Turkish',
+    vrButtonText: 'VR',
+    vrEnterLabel: 'Start VR mode',
+    vrExit: 'Exit VR',
+    vrHint: 'Look at an arrow; when the ring fills you move on',
+    vrRotate: 'Turn your phone sideways and place it in the VR viewer',
+    vrInHeadset: 'The tour continues in your VR headset',
+    vrUnavailable: 'VR mode could not start.',
   },
 };

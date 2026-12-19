@@ -6,7 +6,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import Link from 'next/link';
-import { BookHeart, X } from 'lucide-react';
+import { BookHeart, Glasses, X } from 'lucide-react';
 
 import { archiveCatalog, defaultAssignments } from '@/lib/archive-catalog';
 import { preloadPanoramaImage } from '@/lib/panorama-preload';
@@ -25,7 +25,16 @@ import { useProgressivePanorama } from '@/components/panorama/useProgressivePano
 import { ArchiveControls } from '@/components/tour/ArchiveControls';
 import { ArchiveGalleryModal } from '@/components/tour/ArchiveGalleryModal';
 import { StitchedPhoto } from '@/components/tour/StitchedPhoto';
+import {
+  CardboardRig,
+  VrEventsGuard,
+  VrPointer,
+  resetCameraAfterXr,
+  startXrSession,
+} from '@/components/tour/VrMode';
+import { useDeviceOrientation } from '@/hooks/useDeviceOrientation';
 import { archivePlacements } from '@/lib/photo-placements';
+import { detectVrKind, enterCardboardPresentation, type VrKind } from '@/lib/vr';
 
 const DEFAULT_PANORAMA_ROTATION: [number, number, number] = [0, 0, 0];
 
@@ -179,6 +188,12 @@ function HotspotComponent({
     onHotspotClick(hotspot);
   }, [hotspot, onHotspotClick]);
 
+  // Read by the VR gaze/controller pointer (components/tour/VrMode.tsx).
+  const vrUserData = useMemo(
+    () => ({ vrSelect: () => onHotspotClick(hotspot) }),
+    [hotspot, onHotspotClick]
+  );
+
   const handlePress = useCallback((event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();
     // Mark on pointerdown, before the synthesized click and before a touchend
@@ -191,7 +206,7 @@ function HotspotComponent({
 
     return (
       <group ref={groupRef} position={position}>
-        <sprite scale={[4, 4, 1.3]} onClick={handleClick} onPointerDown={handlePress}>
+        <sprite scale={[4, 4, 1.3]} onClick={handleClick} onPointerDown={handlePress} userData={vrUserData}>
           <spriteMaterial map={infoIconTexture} transparent />
         </sprite>
         {labelTexture && (
@@ -234,6 +249,7 @@ function HotspotComponent({
           scale={[15, 15, 1.5]}
           onClick={handleClick}
           onPointerDown={handlePress}
+          userData={vrUserData}
           rotation={spriteRotation}
         >
           <spriteMaterial map={currentArrowTexture} transparent />
@@ -350,6 +366,21 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
   const [isZoomedIn, setIsZoomedIn] = useState(false);
   const [isPinching, setIsPinching] = useState(false);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
+  const [vrKind, setVrKind] = useState<VrKind | null>(null);
+  const [vrMode, setVrMode] = useState<VrKind | null>(null);
+  const [vrNotice, setVrNotice] = useState<string | null>(null);
+  const [showVrHint, setShowVrHint] = useState(false);
+
+  const glRef = useRef<THREE.WebGLRenderer | null>(null);
+  const cameraRef = useRef<THREE.Camera | null>(null);
+  const xrSessionRef = useRef<XRSession | null>(null);
+  const cardboardCleanupRef = useRef<(() => void) | null>(null);
+  const cardboardTokenRef = useRef<symbol | null>(null);
+  const {
+    request: requestOrientation,
+    getSample: getOrientationSample,
+    hasSample: hasOrientationSample,
+  } = useDeviceOrientation(vrMode === 'cardboard');
 
   const t = tourCopy[language];
   const activeLocation = locations[currentLocation];
@@ -439,6 +470,136 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
   const handleLanguageToggle = useCallback(() => {
     onLanguageChange(language === 'tr' ? 'en' : 'tr');
   }, [language, onLanguageChange]);
+
+  // --- VR mode ---
+  useEffect(() => {
+    let cancelled = false;
+    void detectVrKind().then(kind => {
+      if (!cancelled) setVrKind(kind);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const exitCardboard = useCallback(() => {
+    cardboardTokenRef.current = null;
+    cardboardCleanupRef.current?.();
+    cardboardCleanupRef.current = null;
+    setVrMode(current => (current === 'cardboard' ? null : current));
+  }, []);
+
+  const enterVr = useCallback(async () => {
+    if (!vrKind || vrMode) {
+      return;
+    }
+
+    setIsSidebarOpen(false);
+    setIsGalleryOpen(false);
+    setShowModal(false);
+    setIsZoomedIn(false);
+    setVrNotice(null);
+
+    if (vrKind === 'xr') {
+      const gl = glRef.current;
+      const camera = cameraRef.current;
+      if (!gl || !camera) {
+        return;
+      }
+
+      try {
+        const session = await startXrSession(gl, camera);
+        xrSessionRef.current = session;
+        session.addEventListener('end', () => {
+          xrSessionRef.current = null;
+          resetCameraAfterXr(gl, camera);
+          setVrMode(null);
+        }, { once: true });
+        setVrMode('xr');
+      } catch (vrError) {
+        console.warn('[vr] immersive session failed', vrError);
+        gl.xr.enabled = false;
+        setVrNotice(t.vrUnavailable);
+      }
+      return;
+    }
+
+    // iOS only grants motion access from inside the tap, so ask first.
+    await requestOrientation();
+    setShowVrHint(true);
+    setVrMode('cardboard');
+
+    // Fullscreen/landscape/wake lock are best effort and may never settle
+    // in some embedded browsers, so VR does not wait for them.
+    const token = Symbol('cardboard');
+    cardboardTokenRef.current = token;
+    void enterCardboardPresentation().then(cleanup => {
+      if (cardboardTokenRef.current === token) {
+        cardboardCleanupRef.current = cleanup;
+      } else {
+        cleanup();
+      }
+    });
+  }, [requestOrientation, t.vrUnavailable, vrKind, vrMode]);
+
+  const exitVr = useCallback(() => {
+    if (xrSessionRef.current) {
+      void xrSessionRef.current.end().catch(() => {});
+      return;
+    }
+
+    exitCardboard();
+  }, [exitCardboard]);
+
+  useEffect(() => {
+    if (vrMode !== 'cardboard') {
+      return;
+    }
+
+    // Leaving fullscreen (Android back gesture, Esc) also leaves Cardboard.
+    // Fullscreen is entered asynchronously; only leaving it after it was
+    // actually entered (and held for a moment) ends Cardboard.
+    let fullscreenSince = document.fullscreenElement ? performance.now() : null;
+    const onFullscreenChange = () => {
+      if (document.fullscreenElement) {
+        fullscreenSince = performance.now();
+        return;
+      }
+      if (fullscreenSince !== null && performance.now() - fullscreenSince > 1000) {
+        exitCardboard();
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') exitCardboard();
+    };
+
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [exitCardboard, vrMode]);
+
+  useEffect(() => {
+    if (!showVrHint) return;
+    const timeoutId = window.setTimeout(() => setShowVrHint(false), 6000);
+    return () => window.clearTimeout(timeoutId);
+  }, [showVrHint]);
+
+  useEffect(() => {
+    if (!vrNotice) return;
+    const timeoutId = window.setTimeout(() => setVrNotice(null), 4000);
+    return () => window.clearTimeout(timeoutId);
+  }, [vrNotice]);
+
+  useEffect(() => {
+    return () => {
+      void xrSessionRef.current?.end().catch(() => {});
+      cardboardCleanupRef.current?.();
+    };
+  }, []);
+  // --- End VR mode ---
 
   useEffect(() => {
     let cancelled = false;
@@ -539,8 +700,10 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
           camera={cameraConfig}
           className="h-full w-full"
           gl={{ alpha: false, antialias: false, powerPreference: 'high-performance' }}
-          onCreated={({ gl }) => {
+          onCreated={({ gl, camera }) => {
             gl.setClearColor(0x111827, 1);
+            glRef.current = gl;
+            cameraRef.current = camera;
           }}
         >
           <Panorama texture={texture} rotation={panoramaRotation} />
@@ -557,11 +720,17 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
             ) : null,
           )}
 
-          <PanoramaZoom
-            controlsRef={orbitControlsRef}
-            onPinchChange={handlePinchChange}
-            onZoomChange={setIsZoomedIn}
-          />
+          {!vrMode && (
+            <PanoramaZoom
+              controlsRef={orbitControlsRef}
+              onPinchChange={handlePinchChange}
+              onZoomChange={setIsZoomedIn}
+            />
+          )}
+
+          <VrEventsGuard active={vrMode !== null} />
+          {vrMode === 'cardboard' && <CardboardRig getSample={getOrientationSample} />}
+          {vrMode && <VrPointer kind={vrMode} />}
 
           {displayedLocation && displayedLocation.hotspots.map((hotspot, index) => (
             <HotspotComponent
@@ -576,18 +745,22 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
             />
           ))}
 
-          <OrbitControls
-            ref={orbitControlsRef}
-            enabled={!isPinching}
-            enableDamping
-            dampingFactor={0.05}
-            minDistance={1}
-            maxDistance={1000}
-            target={initialCameraTarget}
-            enableZoom={false}
-            enablePan={false}
-            rotateSpeed={isZoomedIn ? -0.38 : -0.7}
-          />
+          {/* In VR the headset or the gyroscope owns the camera. Without
+              gyro samples (desktop ?vr=1) Cardboard stays draggable. */}
+          {vrMode !== 'xr' && !(vrMode === 'cardboard' && hasOrientationSample) && (
+            <OrbitControls
+              ref={orbitControlsRef}
+              enabled={!isPinching}
+              enableDamping
+              dampingFactor={0.05}
+              minDistance={1}
+              maxDistance={1000}
+              target={initialCameraTarget}
+              enableZoom={false}
+              enablePan={false}
+              rotateSpeed={isZoomedIn ? -0.38 : -0.7}
+            />
+          )}
         </Canvas>
       </div>
 
@@ -667,9 +840,21 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
       {/* Tour chrome: archive gallery + language toggle + hamburger menu */}
       <div
         className={`absolute top-4 right-4 z-40 flex items-center gap-2 ${
-          isGalleryOpen ? 'invisible' : ''
+          isGalleryOpen || vrMode ? 'invisible' : ''
         }`}
       >
+        {vrKind && (
+          <button
+            type="button"
+            onClick={() => void enterVr()}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-purple-700 px-3 text-xs font-semibold text-white shadow-md transition-colors hover:bg-purple-800"
+            aria-label={t.vrEnterLabel}
+            title={t.vrEnterLabel}
+          >
+            <Glasses className="h-4 w-4" aria-hidden="true" />
+            <span>{t.vrButtonText}</span>
+          </button>
+        )}
         <ArchiveControls
           count={locationPhotos.length}
           language={language}
@@ -724,6 +909,63 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
         onClose={closeSidebar}
         locale={language}
       />
+
+      {/* Cardboard: divider between the eyes, exit, hints repeated per eye. */}
+      {vrMode === 'cardboard' && (
+        <div className="pointer-events-none absolute inset-0 z-40 select-none">
+          <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-black" />
+          <button
+            type="button"
+            onClick={exitVr}
+            className="pointer-events-auto absolute left-1/2 top-3 inline-flex -translate-x-1/2 cursor-pointer items-center gap-1 rounded-full bg-black/70 px-3 py-1.5 text-xs font-medium text-white shadow-md"
+            aria-label={t.vrExit}
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            {t.vrExit}
+          </button>
+          {showVrHint && (
+            <div className="absolute inset-x-0 bottom-6 flex">
+              {[0, 1].map(eye => (
+                <p
+                  key={eye}
+                  aria-hidden={eye === 1}
+                  className="mx-auto max-w-[40%] rounded-full bg-black/70 px-3 py-1.5 text-center text-xs text-white"
+                >
+                  {t.vrHint}
+                </p>
+              ))}
+            </div>
+          )}
+          <div className="absolute inset-0 hidden flex-col items-center justify-center gap-3 bg-black/85 p-8 text-center text-white portrait:flex">
+            <Glasses className="h-10 w-10" aria-hidden="true" />
+            <p className="max-w-xs text-base font-medium">{t.vrRotate}</p>
+          </div>
+        </div>
+      )}
+
+      {/* WebXR headset: the page is only a placeholder while presenting. */}
+      {vrMode === 'xr' && (
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/85 p-6 text-center text-white">
+          <Glasses className="h-10 w-10" aria-hidden="true" />
+          <p className="text-base font-medium">{t.vrInHeadset}</p>
+          <button
+            type="button"
+            onClick={exitVr}
+            className="cursor-pointer rounded-full bg-white/15 px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/25"
+          >
+            {t.vrExit}
+          </button>
+        </div>
+      )}
+
+      {vrNotice && (
+        <div
+          className="absolute left-1/2 top-16 z-50 -translate-x-1/2 rounded-full bg-red-950/90 px-4 py-2 text-sm text-white shadow-lg"
+          role="alert"
+        >
+          {vrNotice}
+        </div>
+      )}
 
     </div>
   );
