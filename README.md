@@ -7,6 +7,14 @@ Bornova Anadolu Lisesi için 360° kampüs turu ve 90 fotoğraflık arşiv katal
 - **`/` — 360° tur.** `balsanalgezi.com` turunun bu depoya taşınmış hâli: 44 konum,
   kademeli panorama yükleme, ok gezinmesi, TR/EN arayüz. Sağ üstteki **Arşiv**
   düğmesi, o konuma atanmış eski fotoğrafları normal bir galeri penceresinde açar.
+- **VR modu.** Turda sağ üstteki mor **VR** düğmesi. WebXR destekli gözlüklerde
+  (Quest, Pico vb.) `immersive-vr` oturumu açar; kumanda ışını + tetik ile oklar
+  seçilir. Telefonda Cardboard tipi gözlük modu açar: çift göz (stereo) görüntü,
+  jiroskopla bakış, tam ekran + yatay kilit. Bir oka ~1,4 sn bakınca halka dolar
+  ve o konuma geçilir; ekrana dokunmak (gözlüğün düğmesi) hemen seçer.
+  Masaüstünde denemek için `/?vr=1` (fareyle sürüklenebilir). Kod:
+  `components/tour/VrMode.tsx`, `lib/vr.ts`. Not: WebXR ve iOS hareket izni
+  HTTPS ister; telefonda yerel test için HTTPS tünel gerekir.
 - **`/etiketle` — etiketleme atölyesi.** 90 arşiv fotoğrafını tur konumlarına atar.
   `Space` atar ve ilerler, `S` atlar, `←/→` gezinir. Geliştirmede atamalar
   `content/photo-locations.json` dosyasına yazılır; JSON dışa/içe aktarılabilir.
