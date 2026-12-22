@@ -1,4 +1,4 @@
-import placementsJson from "@/content/photo-placements.json";
+import placementsJson from "@/content/photo-placements-v2.json";
 import type { ArchivePhoto } from "@/content/archive-photos";
 import { archiveCatalog } from "@/lib/archive-catalog";
 
