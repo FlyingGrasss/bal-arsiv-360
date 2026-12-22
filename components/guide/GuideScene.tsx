@@ -9,11 +9,16 @@ import { fitFov } from '@/lib/guide-geometry';
 
 const DRAG_RADIANS_PER_PIXEL = 0.0032;
 
-/** Lets the guide own the camera while visitors can still drag to look. */
-export function GuideCamera({ engine }: { engine: GuideEngine }) {
+/**
+ * Runs the guide's clock and aims the camera, which visitors can still drag.
+ * With `headset` the camera belongs to the visitor's head.
+ */
+export function GuideCamera({ engine, headset }: { engine: GuideEngine; headset: boolean }) {
   const gl = useThree(state => state.gl);
 
   useEffect(() => {
+    if (headset) return;
+
     const element = gl.domElement.parentElement ?? gl.domElement;
     let pointer: number | null = null;
     let x = 0;
@@ -52,12 +57,12 @@ export function GuideCamera({ engine }: { engine: GuideEngine }) {
       window.removeEventListener('pointercancel', onUp);
       engine.setDragging(false);
     };
-  }, [engine, gl]);
+  }, [engine, gl, headset]);
 
   useFrame((state, delta) => {
     // A long frame (texture upload) must not make the camera leap.
     engine.tick(Math.min(delta, 0.1) * 1000);
-    if (engine.getSnapshot().status === 'idle') return;
+    if (headset || engine.getSnapshot().status === 'idle') return;
 
     const camera = state.camera as THREE.PerspectiveCamera;
     const { yaw, pitch, fov } = engine.getCamera();

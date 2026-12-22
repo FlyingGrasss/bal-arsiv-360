@@ -41,6 +41,8 @@ const PUSH_DISTANCE = 130;
 const CROSSFADE_MS = 1000;
 const ARRIVAL_DISTANCE = 130;
 const FREE_LOOK_HOLD_MS = 2200;
+/** Long enough for the blink that turns the visitor towards the path. */
+const VR_STEP_MS = 900;
 const LOAD_TIMEOUT_MS = 12000;
 const SILENCE =
   'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
@@ -82,6 +84,9 @@ export class GuideEngine {
   private readonly pose: CameraPose = { yaw: 0, pitch: 0, fov: 75 };
   private move: { from: CameraPose; to: CameraPose; start: number; ms: number } | null = null;
 
+  /** In VR the head owns the camera, so shots are cuts instead of moves. */
+  private vr = false;
+
   private location = -1;
   private displayed: number | null = null;
 
@@ -119,7 +124,8 @@ export class GuideEngine {
     Object.assign(this.pose, options.from);
     this.lookYaw = 0;
     this.lookPitch = 0;
-    this.unlockSound();
+    // Sound is already unlocked in VR, where this is not a real click.
+    if (!this.vr) this.unlockSound();
     this.set({ language: options.language, muted: false });
     this.playFrom(0, false);
   }
@@ -162,6 +168,22 @@ export class GuideEngine {
       return;
     }
     this.playFrom(index, false);
+  }
+
+  /** Call from the click that enters VR; gaze selection cannot unlock sound. */
+  prepareSound() {
+    if (this.snapshot.status === 'idle') this.unlockSound();
+  }
+
+  /** Can change mid-tour: the narration simply carries on. */
+  setVr(vr: boolean) {
+    if (this.vr === vr) return;
+    this.vr = vr;
+    if (this.move) Object.assign(this.pose, this.move.to);
+    this.move = null;
+    this.push = null;
+    this.lookYaw = 0;
+    this.lookPitch = 0;
   }
 
   setMuted(muted: boolean) {
@@ -304,6 +326,14 @@ export class GuideEngine {
 
     for (const next of walk) {
       const yaw = yawTowards(this.location, next) ?? this.pose.yaw;
+      if (this.vr) {
+        this.aim({ yaw, pitch: 0, fov: 74 }, 1);
+        await this.wait(run, VR_STEP_MS);
+        await this.enter(run, next);
+        await this.wait(run, CROSSFADE_MS);
+        continue;
+      }
+
       const turn = Math.abs(shortestAngleDelta(this.pose.yaw, yaw));
       const ms = 350 + turn * 420;
       this.aim({ yaw, pitch: -0.03, fov: 74 }, ms);
@@ -355,7 +385,7 @@ export class GuideEngine {
     const target = lookToPose(stop.location, look);
     this.set({ segmentIndex: index });
 
-    if (this.options?.reducedMotion) {
+    if (this.vr || this.options?.reducedMotion) {
       Object.assign(this.pose, target);
       this.move = null;
       return;
@@ -372,7 +402,7 @@ export class GuideEngine {
       : { yaw: target.yaw + 0.05, pitch: target.pitch, fov: target.fov - 5 };
     void this.wait(run, arrive)
       .then(() => {
-        if (this.snapshot.segmentIndex === index) this.aim(drift, rest);
+        if (this.snapshot.segmentIndex === index && !this.vr) this.aim(drift, rest);
       })
       .catch(() => {});
   }
@@ -532,6 +562,10 @@ export class GuideEngine {
 
   // --- Time ---
   private aim(to: CameraPose, ms: number) {
+    if (this.vr) {
+      Object.assign(this.pose, to);
+      return;
+    }
     this.move = { from: { ...this.pose }, to, start: this.clock, ms: Math.max(1, ms) };
   }
 

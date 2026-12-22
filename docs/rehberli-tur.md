@@ -30,9 +30,17 @@ cümlelerin başladığı saniyeleri yazın: `cues: { tr: [0, 6.5] }`.
   içindeki oklardan en kısa yol olarak hesaplanır.
 - `look.u` / `look.v`, panorama görselindeki konumdur (0–1); `photo` arşiv kimliğidir.
 
+## VR
+
+Tur VR modunda da çalışır. Aşağı bakınca dil seçimi görünür; düz ekrandaki tur
+sürerken gözlük düğmesiyle VR'a geçilirse anlatım kaldığı yerden devam eder.
+Kamera baş hareketine bırakılır: anlatılan yer görüş dışındaysa görüntü kısa bir
+an kararır ve sahne o yöne çevrilmiş olarak açılır (mide bulantısını önlemek için).
+
 ## Kod
 
 - `lib/guide-engine.ts`: akış, kamera, ses ve altyazı zamanlaması
 - `components/guide/GuideScene.tsx`: kamera ve panoramalar arası yürüyüş geçişi
 - `components/guide/GuideOverlay.tsx`: dil seçimi, altyazı, düğmeler
+- `components/guide/GuideVr.tsx`: gözlük içi altyazı, fotoğraf, düğmeler ve sahne çevirme
 - `lib/guide-recordings.ts`: var olan kayıtların listesi (derleme sırasında)

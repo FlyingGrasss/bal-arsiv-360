@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Pause, Play, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
+import { Glasses, Pause, Play, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
 
 import { GUIDE_LANGUAGES, guideStops, type GuideLanguage } from '@/content/guided-tour';
 import { getArchiveEntry } from '@/lib/archive-catalog';
@@ -93,10 +93,13 @@ export function GuideOverlay({
   engine,
   onExit,
   onReplay,
+  onEnterVr,
 }: {
   engine: GuideEngine;
   onExit: () => void;
   onReplay: (language: GuideLanguage) => void;
+  /** Absent on devices without a VR mode. */
+  onEnterVr?: () => void;
 }) {
   const guide = useSyncExternalStore(engine.subscribe, engine.getSnapshot, engine.getSnapshot);
   const { status, phase, stopIndex, segmentIndex, language, voice, muted } = guide;
@@ -120,17 +123,9 @@ export function GuideOverlay({
         engine.toggle();
       }
     };
-    // Browsers freeze animation in hidden tabs; hold the voice there as well.
-    const onVisibility = () => {
-      if (document.hidden) engine.pause();
-    };
 
     window.addEventListener('keydown', onKeyDown);
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [engine, onExit]);
 
   if (status === 'finished') {
@@ -276,18 +271,31 @@ export function GuideOverlay({
                 <SkipForward className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <button
-              type="button"
-              className={`${roundButton} justify-self-end`}
-              onClick={() => engine.setMuted(!muted)}
-              aria-label={muted ? t.unmute : t.mute}
-            >
-              {muted ? (
-                <VolumeX className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Volume2 className="h-5 w-5" aria-hidden="true" />
+            <div className="flex justify-self-end">
+              {onEnterVr && (
+                <button
+                  type="button"
+                  className={roundButton}
+                  onClick={onEnterVr}
+                  aria-label={t.enterVr}
+                  title={t.enterVr}
+                >
+                  <Glasses className="h-5 w-5" aria-hidden="true" />
+                </button>
               )}
-            </button>
+              <button
+                type="button"
+                className={roundButton}
+                onClick={() => engine.setMuted(!muted)}
+                aria-label={muted ? t.unmute : t.mute}
+              >
+                {muted ? (
+                  <VolumeX className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="h-5 w-5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </div>

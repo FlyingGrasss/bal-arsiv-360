@@ -16,6 +16,8 @@ interface GuideCopy {
   mute: string;
   unmute: string;
   exit: string;
+  end: string;
+  enterVr: string;
   stops: string;
   archive: string;
   finishedTitle: string;
@@ -34,6 +36,8 @@ export const guideCopy: Record<GuideLanguage, GuideCopy> = {
     mute: 'Sesi kapat',
     unmute: 'Sesi aç',
     exit: 'Rehberli turdan çık',
+    end: 'Turu bitir',
+    enterVr: 'VR’da devam et',
     stops: 'Duraklar',
     archive: 'Arşivden',
     finishedTitle: 'Tur bitti',
@@ -50,6 +54,8 @@ export const guideCopy: Record<GuideLanguage, GuideCopy> = {
     mute: 'Mute',
     unmute: 'Unmute',
     exit: 'Leave the guided tour',
+    end: 'End tour',
+    enterVr: 'Continue in VR',
     stops: 'Stops',
     archive: 'From the archive',
     finishedTitle: 'End of the tour',
@@ -66,6 +72,8 @@ export const guideCopy: Record<GuideLanguage, GuideCopy> = {
     mute: 'Ton aus',
     unmute: 'Ton an',
     exit: 'Führung verlassen',
+    end: 'Beenden',
+    enterVr: 'In VR fortsetzen',
     stops: 'Stationen',
     archive: 'Aus dem Archiv',
     finishedTitle: 'Ende der Führung',
@@ -82,6 +90,8 @@ export const guideCopy: Record<GuideLanguage, GuideCopy> = {
     mute: 'Couper le son',
     unmute: 'Activer le son',
     exit: 'Quitter la visite guidée',
+    end: 'Terminer',
+    enterVr: 'Continuer en VR',
     stops: 'Étapes',
     archive: 'Archives',
     finishedTitle: 'Fin de la visite',

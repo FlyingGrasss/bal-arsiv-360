@@ -17,10 +17,12 @@ import type { VrKind } from '@/lib/vr';
  * Hotspot sprites set it; nothing else in the scene needs to know about VR.
  */
 export type VrSelectable = THREE.Object3D & {
-  userData: { vrSelect?: () => void };
+  /** `vrDeliberate`: gaze must first look away after the previous selection. */
+  userData: { vrSelect?: () => void; vrDeliberate?: boolean };
 };
 
 const DWELL_MS = 1400;
+const RELEASE_MS = 100;
 const RETICLE_IDLE_DISTANCE = 40;
 const RETICLE_ANGULAR_SIZE = 0.028;
 const CARDBOARD_FOV = 80;
@@ -134,6 +136,9 @@ class VrPointerEngine {
     fired: false,
   };
 
+  /** Set by a selection, cleared once the gaze has rested on nothing. */
+  private awaitingRelease = false;
+
   private cast(scene: THREE.Scene, camera: THREE.Camera, from: THREE.Object3D | null) {
     if (from) {
       from.updateMatrixWorld();
@@ -154,7 +159,9 @@ class VrPointerEngine {
   activate(object: THREE.Object3D | null = this.hover.object) {
     const select = (object as VrSelectable | null)?.userData.vrSelect;
     if (select) {
-      this.hover = { object: null, since: 0, fired: true };
+      // Remember the target, so a gaze resting on a button fires only once.
+      this.hover = { object, since: 0, fired: true };
+      this.awaitingRelease = true;
       select();
     }
   }
@@ -228,9 +235,13 @@ class VrPointerEngine {
       this.hover = { object: hitObject, since: now, fired: false };
     }
 
+    if (!hitObject && now - this.hover.since > RELEASE_MS) this.awaitingRelease = false;
+    const blocked = this.awaitingRelease && hitObject?.userData.vrDeliberate === true;
+    if (blocked) this.hover.since = now;
+
     // Dwell only for gaze; a controller user has a trigger.
     let fill = 0;
-    if (hitObject && !pointer && !this.hover.fired) {
+    if (hitObject && !pointer && !this.hover.fired && !blocked) {
       fill = Math.min(1, (now - this.hover.since) / DWELL_MS);
       if (fill >= 1) {
         this.activate(hitObject);

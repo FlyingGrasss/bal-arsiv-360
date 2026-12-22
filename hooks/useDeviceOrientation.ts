@@ -104,7 +104,9 @@ export function useDeviceOrientation(enabled: boolean) {
     };
 
     const onAbsolute = (event: Event) => {
-      receivedAbsolute = true;
+      // Devices without a compass may send one empty absolute event; it must
+      // not silence the relative readings.
+      if ((event as DeviceOrientationEvent).alpha != null) receivedAbsolute = true;
       handle(event);
     };
 
