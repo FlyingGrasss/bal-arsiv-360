@@ -28,7 +28,11 @@ const VirtualTour = dynamic(() => import('@/components/tour/VirtualTour'), {
   loading: TourBootScreen,
 });
 
-export function TourExperience() {
+export function TourExperience({
+  guideRecordings,
+}: {
+  guideRecordings: Record<string, string>;
+}) {
   const [language, setLanguage] = useState<'tr' | 'en'>('tr');
   const hasPreloadedRef = useRef(false);
 
@@ -63,7 +67,13 @@ export function TourExperience() {
       });
   }, []);
 
-  return <VirtualTour language={language} onLanguageChange={setLanguage} />;
+  return (
+    <VirtualTour
+      language={language}
+      onLanguageChange={setLanguage}
+      guideRecordings={guideRecordings}
+    />
+  );
 }
 
 export default TourExperience;

@@ -168,3 +168,46 @@ dialog::backdrop {
     max-width: min(94vw, calc((100dvh - 7rem) * 0.707), 480px);
   }
 }
+
+/* Guided tour: captions rise in, archive photos settle like a dropped print. */
+.guide-rise {
+  animation: guide-rise 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.guide-photo {
+  rotate: -1.5deg;
+  animation: guide-photo 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.guide-photo-image {
+  animation: guide-photo-zoom 12s ease-out both;
+}
+
+@keyframes guide-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@keyframes guide-photo {
+  from {
+    opacity: 0;
+    rotate: -6deg;
+    translate: -1.5rem 1rem;
+  }
+}
+
+@keyframes guide-photo-zoom {
+  to {
+    scale: 1.08;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-rise,
+  .guide-photo,
+  .guide-photo-image {
+    animation: none;
+  }
+}
