@@ -15,6 +15,8 @@ Bornova Anadolu Lisesi için 360° kampüs turu ve 90 fotoğraflık arşiv katal
   Masaüstünde denemek için `/?vr=1` (fareyle sürüklenebilir). Kod:
   `components/tour/VrMode.tsx`, `lib/vr.ts`. Not: WebXR ve iOS hareket izni
   HTTPS ister; telefonda yerel test için HTTPS tünel gerekir.
+- **Rehberli tur.** Alttaki **Rehberli tur** düğmesi 14 durakta kampüsü kendiliğinden
+  gezdirir ve TR/EN/DE/FR anlatır. Ses kaydı ekleme: `docs/rehberli-tur.md`.
 - **`/etiketle` — etiketleme atölyesi.** 90 arşiv fotoğrafını tur konumlarına atar.
   `Space` atar ve ilerler, `S` atlar, `←/→` gezinir. Geliştirmede atamalar
   `content/photo-locations.json` dosyasına yazılır; JSON dışa/içe aktarılabilir.

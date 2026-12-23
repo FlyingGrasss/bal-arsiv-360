@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
@@ -33,6 +33,13 @@ import {
   startXrSession,
 } from '@/components/tour/VrMode';
 import { useDeviceOrientation } from '@/hooks/useDeviceOrientation';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { GuideCamera, GuidePanorama, releaseGuideCamera } from '@/components/guide/GuideScene';
+import { GuideEntry, GuideOverlay } from '@/components/guide/GuideOverlay';
+import { GuideVr } from '@/components/guide/GuideVr';
+import type { GuideLanguage } from '@/content/guided-tour';
+import { GuideEngine } from '@/lib/guide-engine';
+import { yawPitchFromQuaternion } from '@/lib/orientation';
 import { archivePlacements } from '@/lib/photo-placements';
 import { detectVrKind, enterCardboardPresentation, type VrKind } from '@/lib/vr';
 
@@ -354,9 +361,11 @@ function Sidebar({ locations, currentLocation, setCurrentLocation, isOpen, onClo
 interface VirtualTourProps {
   language: Language;
   onLanguageChange: (language: Language) => void;
+  /** Existing narration files, keyed `language/stop-id`. */
+  guideRecordings: Record<string, string>;
 }
 
-export default function VirtualTour({ language, onLanguageChange }: VirtualTourProps) {
+export default function VirtualTour({ language, onLanguageChange, guideRecordings }: VirtualTourProps) {
   const [currentLocation, setCurrentLocation] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [modalContent, setModalContent] = useState<InfoContent | null>(null);
@@ -381,6 +390,12 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
     getSample: getOrientationSample,
     hasSample: hasOrientationSample,
   } = useDeviceOrientation(vrMode === 'cardboard');
+
+  const [guide] = useState(() => new GuideEngine());
+  const guideState = useSyncExternalStore(guide.subscribe, guide.getSnapshot, guide.getSnapshot);
+  const isGuideActive = guideState.status !== 'idle';
+  const worldRef = useRef<THREE.Group>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const t = tourCopy[language];
   const activeLocation = locations[currentLocation];
@@ -499,6 +514,7 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
     setShowModal(false);
     setIsZoomedIn(false);
     setVrNotice(null);
+    guide.prepareSound();
 
     if (vrKind === 'xr') {
       const gl = glRef.current;
@@ -526,7 +542,13 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
 
     // iOS only grants motion access from inside the tap, so ask first.
     await requestOrientation();
-    setShowVrHint(true);
+    if (guide.getSnapshot().status !== 'idle' && cameraRef.current) {
+      releaseGuideCamera(
+        cameraRef.current,
+        displayedLocation?.initialCameraTarget ?? DEFAULT_PANORAMA_ROTATION,
+      );
+    }
+    setShowVrHint(guide.getSnapshot().status === 'idle');
     setVrMode('cardboard');
 
     // Fullscreen/landscape/wake lock are best effort and may never settle
@@ -540,7 +562,7 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
         cleanup();
       }
     });
-  }, [requestOrientation, t.vrUnavailable, vrKind, vrMode]);
+  }, [displayedLocation, guide, requestOrientation, t.vrUnavailable, vrKind, vrMode]);
 
   const exitVr = useCallback(() => {
     if (xrSessionRef.current) {
@@ -600,6 +622,56 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
     };
   }, []);
   // --- End VR mode ---
+
+  // --- Guided tour ---
+  const startGuide = useCallback((guideLanguage: GuideLanguage) => {
+    const camera = cameraRef.current;
+    if (!camera) return;
+
+    setIsSidebarOpen(false);
+    setIsGalleryOpen(false);
+    setShowModal(false);
+    setIsZoomedIn(false);
+    guide.start({
+      language: guideLanguage,
+      recordings: guideRecordings,
+      from: {
+        ...yawPitchFromQuaternion(camera.quaternion),
+        fov: (camera as THREE.PerspectiveCamera).fov,
+      },
+      reducedMotion: prefersReducedMotion,
+      goToLocation,
+    });
+  }, [goToLocation, guide, guideRecordings, prefersReducedMotion]);
+
+  const exitGuide = useCallback(() => {
+    guide.stop();
+    // In VR the camera already follows the head; the visitor stays inside.
+    if (cameraRef.current && !vrMode) {
+      releaseGuideCamera(
+        cameraRef.current,
+        displayedLocation?.initialCameraTarget ?? DEFAULT_PANORAMA_ROTATION,
+      );
+    }
+  }, [displayedLocation, guide, vrMode]);
+
+  useEffect(() => {
+    guide.setVr(vrMode !== null);
+  }, [guide, vrMode]);
+
+  useEffect(() => {
+    // Animation freezes in hidden tabs, so hold the voice as well. A headset
+    // may report the page itself as hidden while it is presenting.
+    if (!isGuideActive || vrMode === 'xr') return;
+    const onVisibility = () => {
+      if (document.hidden) guide.pause();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [guide, isGuideActive, vrMode]);
+
+  useEffect(() => () => guide.stop(), [guide]);
+  // --- End guided tour ---
 
   useEffect(() => {
     let cancelled = false;
@@ -706,21 +778,47 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
             cameraRef.current = camera;
           }}
         >
-          <Panorama texture={texture} rotation={panoramaRotation} />
+          {isGuideActive && <GuideCamera engine={guide} headset={vrMode !== null} />}
 
-          {locationPlacements.map(photo =>
-            photo.stitched ? (
-              <StitchedPhoto
-                key={photo.id}
-                photo={photo}
-                corners={photo.stitched.corners}
-                opacity={photo.stitched.opacity}
-                onSelect={() => setIsGalleryOpen(true)}
+          <group ref={worldRef}>
+            {isGuideActive ? (
+              <GuidePanorama
+                engine={guide}
+                texture={texture}
+                rotation={panoramaRotation}
+                location={displayedLocation ? locations.indexOf(displayedLocation) : null}
               />
-            ) : null,
-          )}
+            ) : (
+              <Panorama texture={texture} rotation={panoramaRotation} />
+            )}
 
-          {!vrMode && (
+            {!(isGuideActive && guideState.phase === 'walking') && locationPlacements.map(photo =>
+              photo.stitched ? (
+                <StitchedPhoto
+                  key={photo.id}
+                  photo={photo}
+                  corners={photo.stitched.corners}
+                  opacity={photo.stitched.opacity}
+                  onSelect={isGuideActive ? undefined : () => setIsGalleryOpen(true)}
+                />
+              ) : null,
+            )}
+
+            {!isGuideActive && displayedLocation && displayedLocation.hotspots.map((hotspot, index) => (
+              <HotspotComponent
+                key={`${displayedLocation.panoramaId}-${index}`}
+                hotspot={hotspot}
+                infoIconTexture={iconTextures.info}
+                arrowDownIconTexture={iconTextures.arrowDown}
+                arrowLeftIconTexture={iconTextures.arrowLeft}
+                arrowRightIconTexture={iconTextures.arrowRight}
+                arrowUpIconTexture={iconTextures.arrowUp}
+                onHotspotClick={handleHotspotClick}
+              />
+            ))}
+          </group>
+
+          {!vrMode && !isGuideActive && (
             <PanoramaZoom
               controlsRef={orbitControlsRef}
               onPinchChange={handlePinchChange}
@@ -728,26 +826,24 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
             />
           )}
 
+          {vrMode && (
+            <GuideVr
+              engine={guide}
+              isActive={isGuideActive}
+              language={language}
+              worldRef={worldRef}
+              onStart={startGuide}
+              onExit={exitGuide}
+            />
+          )}
+
           <VrEventsGuard active={vrMode !== null} />
           {vrMode === 'cardboard' && <CardboardRig getSample={getOrientationSample} />}
           {vrMode && <VrPointer kind={vrMode} />}
 
-          {displayedLocation && displayedLocation.hotspots.map((hotspot, index) => (
-            <HotspotComponent
-              key={`${displayedLocation.panoramaId}-${index}`}
-              hotspot={hotspot}
-              infoIconTexture={iconTextures.info}
-              arrowDownIconTexture={iconTextures.arrowDown}
-              arrowLeftIconTexture={iconTextures.arrowLeft}
-              arrowRightIconTexture={iconTextures.arrowRight}
-              arrowUpIconTexture={iconTextures.arrowUp}
-              onHotspotClick={handleHotspotClick}
-            />
-          ))}
-
           {/* In VR the headset or the gyroscope owns the camera. Without
               gyro samples (desktop ?vr=1) Cardboard stays draggable. */}
-          {vrMode !== 'xr' && !(vrMode === 'cardboard' && hasOrientationSample) && (
+          {(!isGuideActive || vrMode) && vrMode !== 'xr' && !(vrMode === 'cardboard' && hasOrientationSample) && (
             <OrbitControls
               ref={orbitControlsRef}
               enabled={!isPinching}
@@ -840,7 +936,7 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
       {/* Tour chrome: archive gallery + language toggle + hamburger menu */}
       <div
         className={`absolute top-4 right-4 z-40 flex items-center gap-2 ${
-          isGalleryOpen || vrMode ? 'invisible' : ''
+          isGalleryOpen || vrMode || isGuideActive ? 'invisible' : ''
         }`}
       >
         {vrKind && (
@@ -909,6 +1005,18 @@ export default function VirtualTour({ language, onLanguageChange }: VirtualTourP
         onClose={closeSidebar}
         locale={language}
       />
+
+      {!isGuideActive && !vrMode && !isGalleryOpen && hasTexture && (
+        <GuideEntry language={language} onStart={startGuide} />
+      )}
+      {isGuideActive && !vrMode && (
+        <GuideOverlay
+          engine={guide}
+          onExit={exitGuide}
+          onReplay={startGuide}
+          onEnterVr={vrKind ? () => void enterVr() : undefined}
+        />
+      )}
 
       {/* Cardboard: divider between the eyes, exit, hints repeated per eye. */}
       {vrMode === 'cardboard' && (
