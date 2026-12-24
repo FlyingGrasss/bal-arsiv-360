@@ -2,22 +2,133 @@
   "generatedAt": "2026-12-13",
   "method": "Durum: panorama ve arşiv fotoğrafının görsel incelemesi. Değişim: yalnızca f090 için manuel bina maskesi; diğerleri sınıflandırma, yüzde ölçülmedi.",
   "locations": [
-    { "index": 0, "name": "Giriş", "photos": 4, "status": "faal", "change": "az", "changePct": null },
-    { "index": 1, "name": "2", "photos": 1, "status": "faal", "change": "az", "changePct": null },
-    { "index": 5, "name": "B Blok Önü", "photos": 1, "status": "faal", "change": "az", "changePct": null },
-    { "index": 10, "name": "Dörtyol", "photos": 1, "status": "faal", "change": "az", "changePct": null },
-    { "index": 15, "name": "A Blok Öğretmen Girişi", "photos": 2, "status": "faal", "change": "orta", "changePct": null },
-    { "index": 17, "name": "Örnek Sınıf", "photos": 1, "status": "faal", "change": "orta", "changePct": null },
-    { "index": 20, "name": "Koru (C Blok Yanı)", "photos": 1, "status": "faal", "change": "orta", "changePct": null },
-    { "index": 22, "name": "BALEV Merdiven Önü", "photos": 1, "status": "faal", "change": "az", "changePct": null },
-    { "index": 24, "name": "BALEV Yanı", "photos": 1, "status": "faal", "change": "az", "changePct": null },
-    { "index": 27, "name": "Koru (Arka Giriş)", "photos": 3, "status": "faal", "change": "orta", "changePct": null },
-    { "index": 28, "name": "Koru (A Blok Arkası)", "photos": 3, "status": "faal", "change": "orta", "changePct": null },
-    { "index": 29, "name": "Kantin Yanı", "photos": 1, "status": "faal", "change": "az", "changePct": null },
-    { "index": 33, "name": "G Blok Arkası", "photos": 2, "status": "faal", "change": "az", "changePct": null },
-    { "index": 39, "name": "A Blok Önü", "photos": 2, "status": "faal", "change": "az", "changePct": null },
-    { "index": 40, "name": "Spor Sahası", "photos": 2, "status": "faal", "change": "orta", "changePct": null },
-    { "index": 42, "name": "Tören Alanı", "photos": 3, "status": "faal", "change": "yüksek", "changePct": 73.1 },
-    { "index": 43, "name": "Konferans Salonu", "photos": 4, "status": "faal", "change": "orta", "changePct": null }
+    {
+      "index": 0,
+      "name": "Giriş",
+      "photos": 4,
+      "status": "faal",
+      "change": "az",
+      "changePct": null
+    },
+    {
+      "index": 5,
+      "name": "B Blok Önü",
+      "photos": 1,
+      "status": "faal",
+      "change": "az",
+      "changePct": null
+    },
+    {
+      "index": 10,
+      "name": "Dörtyol",
+      "photos": 1,
+      "status": "faal",
+      "change": "az",
+      "changePct": null
+    },
+    {
+      "index": 15,
+      "name": "A Blok Öğretmen Girişi",
+      "photos": 2,
+      "status": "faal",
+      "change": "orta",
+      "changePct": null
+    },
+    {
+      "index": 17,
+      "name": "Örnek Sınıf",
+      "photos": 1,
+      "status": "faal",
+      "change": "orta",
+      "changePct": null
+    },
+    {
+      "index": 20,
+      "name": "Koru (C Blok Yanı)",
+      "photos": 1,
+      "status": "faal",
+      "change": "orta",
+      "changePct": null
+    },
+    {
+      "index": 22,
+      "name": "BALEV Merdiven Önü",
+      "photos": 1,
+      "status": "faal",
+      "change": "az",
+      "changePct": null
+    },
+    {
+      "index": 24,
+      "name": "BALEV Yanı",
+      "photos": 1,
+      "status": "faal",
+      "change": "az",
+      "changePct": null
+    },
+    {
+      "index": 27,
+      "name": "Koru (Arka Giriş)",
+      "photos": 3,
+      "status": "faal",
+      "change": "orta",
+      "changePct": null
+    },
+    {
+      "index": 28,
+      "name": "Koru (A Blok Arkası)",
+      "photos": 3,
+      "status": "faal",
+      "change": "orta",
+      "changePct": null
+    },
+    {
+      "index": 29,
+      "name": "Kantin Yanı",
+      "photos": 1,
+      "status": "faal",
+      "change": "az",
+      "changePct": null
+    },
+    {
+      "index": 33,
+      "name": "G Blok Arkası",
+      "photos": 2,
+      "status": "faal",
+      "change": "az",
+      "changePct": null
+    },
+    {
+      "index": 39,
+      "name": "A Blok Önü",
+      "photos": 2,
+      "status": "faal",
+      "change": "az",
+      "changePct": null
+    },
+    {
+      "index": 40,
+      "name": "Spor Sahası",
+      "photos": 2,
+      "status": "faal",
+      "change": "orta",
+      "changePct": null
+    },
+    {
+      "index": 42,
+      "name": "Tören Alanı",
+      "photos": 3,
+      "status": "faal",
+      "change": "yüksek",
+      "changePct": 73.1
+    },
+    {
+      "index": 43,
+      "name": "Konferans Salonu",
+      "photos": 4,
+      "status": "faal",
+      "change": "orta",
+      "changePct": null
+    }
   ]
 }
