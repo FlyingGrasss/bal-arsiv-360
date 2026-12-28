@@ -14,6 +14,9 @@ type AlbumMemoryRow = {
   message: string;
   image_path: string | null;
   photo_id: string | null;
+  photo_place: string | null;
+  photo_date: string | null;
+  photo_details: string | null;
   status: AlbumStatus;
   created_at: string;
   approved_at: string | null;
@@ -61,6 +64,9 @@ export function mapAlbumRow(row: AlbumMemoryRow): AlbumMemory {
     message: row.message,
     imageUrl: row.image_path ? albumImageUrl(row.image_path) : row.photo_id ? catalogById.get(row.photo_id)?.image ?? null : null,
     photoId: row.photo_id,
+    photoPlace: row.photo_place,
+    photoDate: row.photo_date,
+    photoDetails: row.photo_details,
     status: row.status,
     createdAt: row.created_at,
     approvedAt: row.approved_at,
@@ -74,7 +80,7 @@ export async function listAlbumMemories(status?: AlbumStatus): Promise<AlbumMemo
   }
   let query = supabase
     .from("album_memories")
-    .select("id,name,graduation_year,message,image_path,photo_id,status,created_at,approved_at")
+    .select("id,name,graduation_year,message,image_path,photo_id,photo_place,photo_date,photo_details,status,created_at,approved_at")
     .order("created_at", { ascending: false });
   if (status) {
     query = query.eq("status", status);

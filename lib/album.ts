@@ -2,6 +2,9 @@ export const ALBUM_BUCKET = "album";
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 export const MAX_NAME_LENGTH = 80;
 export const MAX_MESSAGE_LENGTH = 1800;
+export const MAX_PHOTO_PLACE_LENGTH = 120;
+export const MAX_PHOTO_DATE_LENGTH = 60;
+export const MAX_PHOTO_DETAILS_LENGTH = 500;
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export type AlbumStatus = "pending" | "approved" | "rejected";
@@ -13,6 +16,9 @@ export type AlbumMemory = {
   message: string;
   imageUrl: string | null;
   photoId: string | null;
+  photoPlace: string | null;
+  photoDate: string | null;
+  photoDetails: string | null;
   status: AlbumStatus;
   createdAt: string;
   approvedAt: string | null;
@@ -29,6 +35,21 @@ export function cleanText(value: unknown, maxLength: number): string {
     return "";
   }
   return value.replace(/\r\n/g, "\n").trim().slice(0, maxLength);
+}
+
+export type PhotoDetails = Pick<AlbumMemory, "photoPlace" | "photoDate" | "photoDetails">;
+
+/** Optional facts about an uploaded photo. The date is free text because old photos rarely have an exact one. */
+export function parsePhotoDetails(input: {
+  photoPlace: unknown;
+  photoDate: unknown;
+  photoDetails: unknown;
+}): PhotoDetails {
+  return {
+    photoPlace: cleanText(input.photoPlace, MAX_PHOTO_PLACE_LENGTH) || null,
+    photoDate: cleanText(input.photoDate, MAX_PHOTO_DATE_LENGTH) || null,
+    photoDetails: cleanText(input.photoDetails, MAX_PHOTO_DETAILS_LENGTH) || null,
+  };
 }
 
 export function parseGraduationYear(value: unknown): { value: number | null; error: string | null } {

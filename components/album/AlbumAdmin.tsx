@@ -224,6 +224,28 @@ export function AlbumAdmin() {
                 <p className="mt-2 max-h-40 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-paper-dim">
                   {memory.message}
                 </p>
+                {(memory.photoPlace || memory.photoDate || memory.photoDetails) && (
+                  <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-paper-dim">
+                    {memory.photoPlace && (
+                      <>
+                        <dt className="text-muted">Yer</dt>
+                        <dd className="break-words">{memory.photoPlace}</dd>
+                      </>
+                    )}
+                    {memory.photoDate && (
+                      <>
+                        <dt className="text-muted">Tarih</dt>
+                        <dd className="break-words">{memory.photoDate}</dd>
+                      </>
+                    )}
+                    {memory.photoDetails && (
+                      <>
+                        <dt className="text-muted">Ayrıntı</dt>
+                        <dd className="whitespace-pre-line break-words">{memory.photoDetails}</dd>
+                      </>
+                    )}
+                  </dl>
+                )}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="button"

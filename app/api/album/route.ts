@@ -6,6 +6,7 @@ import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_BYTES,
   extensionForImageType,
+  parsePhotoDetails,
   validateMemoryInput,
 } from "@/lib/album";
 import {
@@ -125,6 +126,15 @@ export async function POST(request: Request) {
     imagePath = path;
   }
 
+  // Archive photos already have catalogued details; only uploads carry their own.
+  const details = uploadedPath
+    ? parsePhotoDetails({
+        photoPlace: form.get("photoPlace"),
+        photoDate: form.get("photoDate"),
+        photoDetails: form.get("photoDetails"),
+      })
+    : null;
+
   const { data, error } = await supabase
     .from("album_memories")
     .insert({
@@ -133,6 +143,9 @@ export async function POST(request: Request) {
       message: parsed.value.message,
       image_path: imagePath,
       photo_id: selectedPhotoId,
+      photo_place: details?.photoPlace ?? null,
+      photo_date: details?.photoDate ?? null,
+      photo_details: details?.photoDetails ?? null,
       status: "pending",
     })
     .select("id")

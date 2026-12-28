@@ -6,8 +6,20 @@ import { ArrowLeft, ImagePlus, Search, Send, X } from "lucide-react";
 
 import { AlbumHeader } from "@/components/album/AlbumHeader";
 import { albumCatalog } from "@/lib/album-catalog";
-import { MAX_IMAGE_BYTES, validateMemoryInput } from "@/lib/album";
+import {
+  MAX_IMAGE_BYTES,
+  MAX_PHOTO_DATE_LENGTH,
+  MAX_PHOTO_DETAILS_LENGTH,
+  MAX_PHOTO_PLACE_LENGTH,
+  validateMemoryInput,
+} from "@/lib/album";
 import { compressImage } from "@/lib/compress-image";
+import { locations } from "@/lib/tour-data";
+
+// Some stops are still named by number only; those mean nothing to a visitor.
+const placeNames = [...new Set(locations.map((location) => location.name.tr))].filter(
+  (name) => !/^\d+$/.test(name),
+);
 
 function displayPhotoTitle(title: string) {
   const clean = title.replace(/_/g, " ").trim();
@@ -353,6 +365,56 @@ export function MemoryForm({ initialPhotoId = null }: { initialPhotoId?: string 
                     Kaldır
                   </button>
                 </div>
+                <fieldset className="space-y-4 border-t border-line p-4">
+                  <legend className="sr-only">Fotoğraf bilgileri</legend>
+                  <p className="text-sm text-paper-dim">
+                    Fotoğraf hakkında bildiklerini ekle. Bilmediğin alanları boş bırakabilirsin.
+                  </p>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="text-xs uppercase tracking-[0.14em] text-paper-dim">
+                        Nerede çekildi?
+                      </span>
+                      <input
+                        name="photoPlace"
+                        list="photo-places"
+                        maxLength={MAX_PHOTO_PLACE_LENGTH}
+                        autoComplete="off"
+                        className="mt-2 h-11 w-full rounded-xl border border-line bg-ink px-3 text-sm text-paper outline-none transition-colors placeholder:text-muted focus:border-accent"
+                        placeholder="Örn. Konferans Salonu"
+                      />
+                      <datalist id="photo-places">
+                        {placeNames.map((place) => (
+                          <option key={place} value={place} />
+                        ))}
+                      </datalist>
+                    </label>
+                    <label className="block">
+                      <span className="text-xs uppercase tracking-[0.14em] text-paper-dim">
+                        Ne zaman çekildi?
+                      </span>
+                      <input
+                        name="photoDate"
+                        maxLength={MAX_PHOTO_DATE_LENGTH}
+                        autoComplete="off"
+                        className="mt-2 h-11 w-full rounded-xl border border-line bg-ink px-3 text-sm text-paper outline-none transition-colors placeholder:text-muted focus:border-accent"
+                        placeholder="Örn. 1987 baharı"
+                      />
+                    </label>
+                  </div>
+                  <label className="block">
+                    <span className="text-xs uppercase tracking-[0.14em] text-paper-dim">
+                      Diğer ayrıntılar
+                    </span>
+                    <textarea
+                      name="photoDetails"
+                      rows={3}
+                      maxLength={MAX_PHOTO_DETAILS_LENGTH}
+                      className="mt-2 w-full resize-y rounded-xl border border-line bg-ink p-3 text-sm leading-relaxed text-paper outline-none transition-colors placeholder:text-muted focus:border-accent"
+                      placeholder="Örn. hangi etkinlikte çekildiği, kimin çektiği"
+                    />
+                  </label>
+                </fieldset>
               </div>
             )}
 

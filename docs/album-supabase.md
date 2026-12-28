@@ -3,6 +3,7 @@
 ## 1. Şemayı oluştur
 
 Supabase panelinde **SQL Editor** açıp `supabase/album.sql` dosyasını çalıştırın.
+Var olan bir veritabanında bunun yerine `supabase/migrations/` altındaki dosyaları tarih sırasıyla çalıştırın.
 Bu işlem:
 
 - `public.album_memories` tablosunu oluşturur,
@@ -34,7 +35,7 @@ ALBUM_ADMIN_KEY=<uzun-rastgele-bir-anahtar>
 ## 4. Akış
 
 1. Kullanıcı `/album` üzerinde bir sayfa seçer ve “Bu fotoğrafa anı ekle” der; veya `/album/yeni` üzerinden kendi fotoğrafını yükler. Ad, mezuniyet yılı ve anıyı gönderir.
-2. Kendi fotoğrafını yüklerse tarayıcıda en fazla 1600 px / JPEG olarak küçültülür; mevcut arşiv fotoğrafı seçildiyse `photo_id` kaydedilir.
+2. Kendi fotoğrafını yüklerse tarayıcıda en fazla 1600 px / JPEG olarak küçültülür; mevcut arşiv fotoğrafı seçildiyse `photo_id` kaydedilir. Kendi fotoğrafı için yer, tarih ve diğer ayrıntıları da yazabilir (isteğe bağlı: `photo_place`, `photo_date`, `photo_details`).
 3. Sunucu yeni dosyayı `album/memories/<uuid>.jpg` yoluna yükler; kayıt `photo_id` veya `image_path` ile `pending` açılır.
 4. Yönetici `/album/admin` ekranında kaydı onaylar, reddeder veya siler.
 5. Yalnızca `approved` kayıtlar `/album` sayfasında görünür.

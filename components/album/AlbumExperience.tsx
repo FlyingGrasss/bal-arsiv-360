@@ -25,6 +25,9 @@ type BookPage = {
   imageUrl: string | null;
   fullImageUrl: string | null;
   title: string;
+  /** Where and when an uploaded photo was taken, as the sender wrote it. */
+  origin: string | null;
+  details: string | null;
   memories: AlbumMemory[];
 };
 
@@ -93,6 +96,11 @@ function PhotoPage({
         <p className="text-[9px] uppercase tracking-[0.18em] text-[#9a6a35]">
           {page.photoId ? "Arşiv fotoğrafı" : "Yeni anı"}
         </p>
+        {page.origin && (
+          <p className="mt-1 truncate text-[11px] text-[#5c4b38]" title={page.origin}>
+            {page.origin}
+          </p>
+        )}
         <h2 className="mt-1 line-clamp-2 font-serif text-lg leading-tight text-[#2a1d12] sm:text-xl">
           {page.title}
         </h2>
@@ -265,6 +273,8 @@ export function AlbumExperience() {
         imageUrl: photo.preview,
         fullImageUrl: photo.image,
         title: displayTitle(photo.title, locationName),
+        origin: null,
+        details: null,
         memories: memoriesByPhoto.get(photo.id) ?? [],
       };
     });
@@ -276,6 +286,8 @@ export function AlbumExperience() {
         imageUrl: memory.imageUrl,
         fullImageUrl: memory.imageUrl,
         title: memory.name,
+        origin: [memory.photoPlace, memory.photoDate].filter(Boolean).join(" · ") || null,
+        details: memory.photoDetails,
         memories: [memory],
       }));
     return [...catalogPages, ...uploaded];
@@ -457,11 +469,16 @@ export function AlbumExperience() {
               <img
                 src={expanded.fullImageUrl ?? expanded.imageUrl ?? undefined}
                 alt={expanded.title}
-                className="max-h-[88vh] max-w-[94vw] rounded-sm object-contain shadow-[0_20px_80px_rgba(0,0,0,0.7)]"
+                className="max-h-[80vh] max-w-[94vw] rounded-sm object-contain shadow-[0_20px_80px_rgba(0,0,0,0.7)]"
               />
               <figcaption className="mt-3 rounded-full bg-black/60 px-4 py-1.5 text-xs text-paper-dim">
-                {expanded.title}
+                {[expanded.title, expanded.origin].filter(Boolean).join(" · ")}
               </figcaption>
+              {expanded.details && (
+                <p className="mt-2 max-h-[8vh] max-w-xl overflow-y-auto whitespace-pre-line text-center text-xs leading-relaxed text-paper-dim">
+                  {expanded.details}
+                </p>
+              )}
             </figure>
           </div>
         )}
