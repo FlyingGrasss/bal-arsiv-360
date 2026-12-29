@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 
-import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { getPrisma } from "@/lib/prisma";
 
 // Daily Vercel cron target: keeps the free Supabase project from pausing.
 // Cache Components rejects `dynamic = "force-dynamic"`, so connection() is used.
@@ -13,14 +13,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const supabase = getSupabaseAdmin();
-    if (!supabase) {
-      return new Response("Keepalive failed", { status: 500 });
-    }
-    const { error } = await supabase.from("album_memories").select("id").limit(1);
-    if (error) {
-      return new Response("Keepalive failed", { status: 500 });
-    }
+    await getPrisma().$queryRaw`SELECT 1`;
     return new Response(null, { status: 204 });
   } catch {
     return new Response("Keepalive failed", { status: 500 });

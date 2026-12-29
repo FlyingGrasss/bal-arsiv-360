@@ -1,23 +1,21 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 
 import { catalogById } from "@/lib/archive-catalog";
 import {
-  ALBUM_BUCKET,
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_BYTES,
   extensionForImageType,
   parsePhotoDetails,
   validateMemoryInput,
 } from "@/lib/album";
-import {
-  getSupabaseAdmin,
-  isSupabaseConfigured,
-  listAlbumMemories,
-} from "@/lib/supabase-admin";
+import { isAlbumConfigured, listAlbumMemories } from "@/lib/album-store";
+import { getPrisma } from "@/lib/prisma";
+import { albumBucket } from "@/lib/supabase-storage";
 
 
 export async function GET() {
-  if (!isSupabaseConfigured()) {
+  await connection();
+  if (!isAlbumConfigured()) {
     return NextResponse.json({ memories: [], configured: false });
   }
   try {
@@ -32,8 +30,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
+  if (!isAlbumConfigured()) {
     return NextResponse.json(
       { error: "Albüm deposu henüz yapılandırılmadı." },
       { status: 503 },
@@ -110,8 +107,7 @@ export async function POST(request: Request) {
     }
 
     const path = `memories/${crypto.randomUUID()}.${extensionForImageType(uploadFile.type)}`;
-    const { error: uploadError } = await supabase.storage
-      .from(ALBUM_BUCKET)
+    const { error: uploadError } = await albumBucket()
       .upload(path, Buffer.from(await uploadFile.arrayBuffer()), {
         contentType: uploadFile.type,
         upsert: false,
@@ -135,25 +131,25 @@ export async function POST(request: Request) {
       })
     : null;
 
-  const { data, error } = await supabase
-    .from("album_memories")
-    .insert({
-      name: parsed.value.name,
-      graduation_year: parsed.value.graduationYear,
-      message: parsed.value.message,
-      image_path: imagePath,
-      photo_id: selectedPhotoId,
-      photo_place: details?.photoPlace ?? null,
-      photo_date: details?.photoDate ?? null,
-      photo_details: details?.photoDetails ?? null,
-      status: "pending",
-    })
-    .select("id")
-    .single();
-
-  if (error) {
+  let id: string;
+  try {
+    const created = await getPrisma().albumMemory.create({
+      data: {
+        name: parsed.value.name,
+        graduationYear: parsed.value.graduationYear,
+        message: parsed.value.message,
+        imagePath,
+        photoId: selectedPhotoId,
+        photoPlace: details?.photoPlace,
+        photoDate: details?.photoDate,
+        photoDetails: details?.photoDetails,
+      },
+      select: { id: true },
+    });
+    id = created.id;
+  } catch {
     if (uploadedPath) {
-      await supabase.storage.from(ALBUM_BUCKET).remove([uploadedPath]);
+      await albumBucket().remove([uploadedPath]);
     }
     return NextResponse.json(
       { error: "Anı kaydedilemedi. Tekrar deneyin." },
@@ -161,5 +157,5 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({ ok: true, id: data.id, status: "pending" }, { status: 201 });
+  return NextResponse.json({ ok: true, id, status: "pending" }, { status: 201 });
 }

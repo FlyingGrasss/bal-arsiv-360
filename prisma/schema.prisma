@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Length, year, status and "has an image" checks live in the SQL migration;
+/// Prisma cannot express CHECK constraints.
+model AlbumMemory {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String
+  graduationYear Int?      @map("graduation_year")
+  message        String
+  imagePath      String?   @map("image_path")
+  photoId        String?   @map("photo_id")
+  photoPlace     String?   @map("photo_place")
+  photoDate      String?   @map("photo_date")
+  photoDetails   String?   @map("photo_details")
+  status         String    @default("pending")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  approvedAt     DateTime? @map("approved_at") @db.Timestamptz(6)
+
+  @@index([status, createdAt(sort: Desc)], map: "album_memories_status_created_idx")
+  @@map("album_memories")
+}

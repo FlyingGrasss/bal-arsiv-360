@@ -107,8 +107,8 @@ docs/                    arşiv notları
 - `/album/yeni` — albümden fotoğraf seçerek veya kendi fotoğrafını yükleyerek anı bırakma; gönderiler `pending` açılır.
 - `/album/yeni?photo=f028` — belirli bir arşiv fotoğrafına anı ekleme.
 - `/album/admin` — `ALBUM_ADMIN_KEY` ile moderasyon (onay / red / sil).
-- Supabase şeması: `supabase/album.sql`; kurulum: `docs/album-supabase.md`.
-- Gerekli ortam değişkenleri: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ALBUM_ADMIN_KEY`.
+- Veritabanı: Prisma (`prisma/schema.prisma`, `pnpm prisma migrate deploy`); fotoğraf deposu: `supabase/album.sql`; kurulum: `docs/album-supabase.md`.
+- Gerekli ortam değişkenleri: `DATABASE_URL`, `DIRECT_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ALBUM_ADMIN_KEY`.
 
 ## Rapor
 

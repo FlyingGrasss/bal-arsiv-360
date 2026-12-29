@@ -1,20 +1,20 @@
 # BAL Anı Albümü — Supabase Kurulumu
 
-## 1. Şemayı oluştur
+## 1. Veritabanı ve depo
 
-Supabase panelinde **SQL Editor** açıp `supabase/album.sql` dosyasını çalıştırın.
-Var olan bir veritabanında bunun yerine `supabase/migrations/` altındaki dosyaları tarih sırasıyla çalıştırın.
-Bu işlem:
+- Tablo: `pnpm prisma migrate deploy` (`DIRECT_URL` kullanır).
+- Fotoğraf deposu: `supabase/album.sql` dosyasını bir kez çalıştırın; `album` bucket'ını oluşturur.
+- Şema değişikliği: `prisma/schema.prisma` dosyasını düzenleyip `prisma/migrations/` altına yeni migration ekleyin.
 
-- `public.album_memories` tablosunu oluşturur,
-- RLS'i açar (yalnızca service role erişir),
-- `album` adında public okunabilir bir Storage bucket'ı oluşturur.
+Site veritabanına Prisma ile bağlanır. Supabase istemcisi yalnızca fotoğraf dosyaları için kullanılır.
 
 ## 2. Ortam değişkenleri
 
 `.env.local` ve Vercel ortamına ekleyin:
 
 ```bash
+DATABASE_URL=<transaction pooler, port 6543>
+DIRECT_URL=<session pooler, port 5432>
 NEXT_PUBLIC_SUPABASE_URL=https://<proje>.supabase.co
 SUPABASE_SECRET_KEY=sb_secret_<...>
 ALBUM_ADMIN_KEY=<uzun-rastgele-bir-anahtar>
