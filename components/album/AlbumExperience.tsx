@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { AlbumHeader } from "@/components/album/AlbumHeader";
+import { AlbumPageNav } from "@/components/album/AlbumPageNav";
 import { archiveCatalog, defaultAssignments } from "@/lib/archive-catalog";
 import { albumCatalog } from "@/lib/album-catalog";
 import { locations } from "@/lib/tour-data";
@@ -197,7 +198,12 @@ export function AlbumExperience() {
   const [expanded, setExpanded] = useState<BookPage | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const bookRef = useRef<{
-    pageFlip?: () => { flipNext: () => void; flipPrev: () => void };
+    pageFlip?: () => {
+      flipNext: () => void;
+      flipPrev: () => void;
+      turnToPage: (page: number) => void;
+      getRender: () => { finishAnimation: () => void };
+    };
   } | null>(null);
 
   useEffect(() => {
@@ -282,9 +288,21 @@ export function AlbumExperience() {
     else api.flipPrev();
   };
 
+  const jumpTo = (index: number) => {
+    const api = bookRef.current?.pageFlip?.();
+    if (!api) return;
+    // Settle a running flip first, or it would move one more page after the jump.
+    api.getRender().finishAnimation();
+    api.turnToPage(index);
+  };
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      if (event.target instanceof HTMLInputElement) {
+        if (event.target.type !== "range") return;
+        event.preventDefault();
+      }
       const api = bookRef.current?.pageFlip?.();
       if (!api) return;
       if (event.key === "ArrowRight") api.flipNext();
@@ -293,6 +311,53 @@ export function AlbumExperience() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  // Memoized so turning a page does not rebuild all of them.
+  const book = useMemo(
+    () => (
+      <HTMLFlipBook
+        ref={bookRef}
+        width={580}
+        height={820}
+        startPage={0}
+        size="stretch"
+        minWidth={260}
+        maxWidth={720}
+        minHeight={380}
+        maxHeight={920}
+        drawShadow
+        flippingTime={900}
+        usePortrait
+        startZIndex={0}
+        autoSize
+        maxShadowOpacity={0.45}
+        showCover={false}
+        mobileScrollSupport
+        clickEventForward={false}
+        useMouseEvents={false}
+        // Must stay off: when on, the library rejects its own flipPrev in single-page (phone) mode.
+        disableFlipByClick={false}
+        swipeDistance={24}
+        showPageCorners={false}
+        onFlip={(event: { data: number }) => setCurrentPage(event.data)}
+        className="album-flipbook"
+        style={{}}
+      >
+        {pages.map((page, index) => (
+          <div key={page.key} className="h-full w-full">
+            <PhotoPage page={page} index={index + 1} total={pages.length} onExpand={setExpanded} />
+          </div>
+        ))}
+        <div key="end" className="h-full w-full">
+          <EndPage memoryCount={memories.length} />
+        </div>
+        {(pages.length + 1) % 2 !== 0 && (
+          <div key="blank" className="album-page h-full w-full" aria-hidden="true" />
+        )}
+      </HTMLFlipBook>
+    ),
+    [pages, memories.length],
+  );
 
   return (
     <main className="h-[100dvh] overflow-hidden bg-[#120e0a] px-2 py-2 text-paper sm:px-4">
@@ -335,45 +400,7 @@ export function AlbumExperience() {
                 Sayfalar hazırlanıyor…
               </div>
             ) : (
-              <HTMLFlipBook
-                ref={bookRef}
-                width={580}
-                height={820}
-                startPage={0}
-                size="stretch"
-                minWidth={260}
-                maxWidth={720}
-                minHeight={380}
-                maxHeight={920}
-                drawShadow
-                flippingTime={900}
-                usePortrait
-                startZIndex={0}
-                autoSize
-                maxShadowOpacity={0.45}
-                showCover={false}
-                mobileScrollSupport
-                clickEventForward={false}
-                useMouseEvents={false}
-                swipeDistance={24}
-                showPageCorners={false}
-                disableFlipByClick
-                onFlip={(event: { data: number }) => setCurrentPage(event.data)}
-                className="album-flipbook"
-                style={{}}
-              >
-                {pages.map((page, index) => (
-                  <div key={page.key} className="h-full w-full">
-                    <PhotoPage page={page} index={index + 1} total={pages.length} onExpand={setExpanded} />
-                  </div>
-                ))}
-                <div key="end" className="h-full w-full">
-                  <EndPage memoryCount={memories.length} />
-                </div>
-                {(pages.length + 1) % 2 !== 0 && (
-                  <div key="blank" className="album-page h-full w-full" aria-hidden="true" />
-                )}
-              </HTMLFlipBook>
+              book
             )}
           </div>
 
@@ -393,17 +420,16 @@ export function AlbumExperience() {
           >
             <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </button>
-          <p className="pointer-events-none absolute left-4 top-3 z-30 text-[10px] text-white/50">
-            {pages.length} sayfa · {memories.length} anı · {Math.max(1, currentPage + 1)} /{" "}
-            {pages.length + 1 + ((pages.length + 1) % 2 !== 0 ? 1 : 0)}
-          </p>
-          <button
-            type="button"
-            onClick={() => setOpened(false)}
-            className="absolute right-4 top-3 z-40 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[10px] text-white/70 transition-colors hover:bg-black/70 hover:text-white"
-          >
-            Kapağı kapat
-          </button>
+          <AlbumPageNav
+            current={currentPage}
+            total={pages.length}
+            newestIndex={pages.length > photos.length ? photos.length : null}
+            onJump={jumpTo}
+            onClose={() => {
+              setOpened(false);
+              setCurrentPage(0);
+            }}
+          />
         </section>
         )}
 

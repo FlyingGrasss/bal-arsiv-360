@@ -10,11 +10,10 @@ export function AlbumHeader({
 }) {
   return (
     <header className="flex items-center justify-between gap-4 border-b border-line pb-5">
-      <Link href="/" className="group inline-flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-accent/50 font-serif text-sm text-accent transition-colors group-hover:border-accent">
-          B
-        </span>
-        <span className="font-serif text-lg tracking-tight text-paper">
+      <Link href="/" className="inline-flex items-center gap-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/bal-logo.webp" alt="" width={40} height={40} className="h-10 w-10 shrink-0" />
+        <span className="font-serif text-base leading-tight tracking-tight text-paper sm:text-lg">
           BAL Arşiv 360
         </span>
       </Link>

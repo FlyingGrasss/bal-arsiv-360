@@ -52,10 +52,10 @@ export const metadata: Metadata = {
     siteName: "BAL Arşiv 360",
     images: [
       {
-        url: "/opengraph-image.jpg",
-        width: 1080,
-        height: 1080,
-        alt: "Bornova Anadolu Lisesi logosu",
+        url: "/og-bal-arsiv-360.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Bornova Anadolu Lisesi logosu ve BAL Arşiv 360 yazısı",
       },
     ],
     locale: "tr_TR",
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: ["/twitter-image.jpg"],
+    images: ["/og-bal-arsiv-360.jpg"],
     creator: "@izmirbornovaanadolulisesi",
   },
   robots: {
